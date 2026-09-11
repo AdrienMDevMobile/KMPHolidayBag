@@ -1,5 +1,6 @@
 package m.adrien.kmpholiday.view.holidayBag.component
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +44,7 @@ internal val DELETE_COLUMN_WIDTH = 32.dp
 internal val QUANTITY_COLUMN_WIDTH = 64.dp
 internal val CHECKBOX_COLUMN_WIDTH = 48.dp
 private val STEPPER_ICON_SIZE = 20.dp
+private const val CHECKED_ROW_ALPHA = 0.5f
 
 @Composable
 fun ItemInBag(
@@ -51,10 +55,17 @@ fun ItemInBag(
     onDelete: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Fades the row when checked, so the check action itself has visible feedback beyond the
+    // list reorder animateItem() gives it.
+    val rowAlpha by animateFloatAsState(
+        targetValue = if (item is ItemInBagUiState.CheckMode && item.checked) CHECKED_ROW_ALPHA else 1f
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(vertical = 8.dp)
+            .alpha(rowAlpha),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

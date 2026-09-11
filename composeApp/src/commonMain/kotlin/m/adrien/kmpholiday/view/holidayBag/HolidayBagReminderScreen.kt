@@ -1,5 +1,6 @@
 package m.adrien.kmpholiday.view.holidayBag
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -149,8 +150,10 @@ fun HolidayBagReminderPage(
                         BagCompleteHeader(onReset = onReinitialize)
                     }
 
+                    val listAlpha by animateFloatAsState(targetValue = if (uiState.isComplete) 0.5f else 1f)
+
                     ItemsInBagList(
-                        modifier = if (uiState.isComplete) Modifier.alpha(0.5f) else Modifier,
+                        modifier = Modifier.alpha(listAlpha),
                         items = uiState.items,
                         isEditingOn = uiState.isEditingOn,
                         onItemCheckedChange = onItemCheckedChange,

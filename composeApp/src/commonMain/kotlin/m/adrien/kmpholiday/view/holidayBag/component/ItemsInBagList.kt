@@ -20,6 +20,19 @@ import kmpholiday.composeapp.generated.resources.quantity_column_title
 import org.jetbrains.compose.resources.stringResource
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 
+// LazyColumn key for a row. Deliberately includes the checked state for CheckMode items, not just
+// the id: LazyListState tracks "the item that was first visible moved to a new index" by key, and
+// auto-scrolls to keep that key at the top of the viewport across a data change. Since checking an
+// item resorts it to the bottom of the list, an id-only key makes Compose "follow" a toggled item
+// that used to be near the top all the way down to its new position — that's what was causing the
+// list to jump to the bottom on check. Folding `checked` into the key means the toggled row's key
+// changes at the exact toggle frame, so Compose sees a removed key + an inserted key instead of
+// "the same key moved", and never auto-follows it.
+private fun itemKey(item: ItemInBagUiState): String = when (item) {
+    is ItemInBagUiState.CheckMode -> "${item.id}_${item.checked}"
+    is ItemInBagUiState.EditMode -> item.id
+}
+
 @Composable
 fun ItemsInBagList(
     items: List<ItemInBagUiState>,
@@ -56,7 +69,7 @@ fun ItemsInBagList(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(items, key = { it.id }) { item ->
+                    items(items, key = { itemKey(it) }) { item ->
                         ItemInBag(
                             item = item,
                             onCheckedChange = { checked -> onItemCheckedChange(item.id, checked) },
@@ -69,7 +82,8 @@ fun ItemsInBagList(
                             onDurationIndependantChange = { durationIndependant ->
                                 onItemDurationIndependantChange(item.id, durationIndependant)
                             },
-                            onDelete = { onItemDelete(item.id) }
+                            onDelete = { onItemDelete(item.id) },
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
