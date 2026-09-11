@@ -1,5 +1,7 @@
 package m.adrien.kmpholiday.view.holidayBag.component
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,8 +9,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +41,9 @@ private fun itemKey(item: ItemInBagUiState): String = when (item) {
     is ItemInBagUiState.EditMode -> item.id
 }
 
+private const val VANISH_ANIMATION_DURATION_MS = 300
+private const val VANISH_SLIDE_FACTOR = 1.5f
+
 @Composable
 fun ItemsInBagList(
     items: List<ItemInBagUiState>,
@@ -44,6 +55,31 @@ fun ItemsInBagList(
     onFixedQtyInfoClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    // Checking/unchecking an item resorts the list (see HolidayConverterExt.toUiState), which would
+    // otherwise move the tapped row to its new position instantly. Instead we defer the actual commit
+    // until a slide-down-and-fade animation finishes playing at the row's current position, so the
+    // tapped item visibly vanishes before the reorder happens.
+    var vanishingItemId by remember { mutableStateOf<String?>(null) }
+    var vanishTargetChecked by remember { mutableStateOf(false) }
+    val vanishProgress = remember { Animatable(0f) }
+
+    LaunchedEffect(vanishingItemId, vanishTargetChecked) {
+        val id = vanishingItemId
+        if (id != null) {
+            val checked = vanishTargetChecked
+            try {
+                vanishProgress.snapTo(0f)
+                vanishProgress.animateTo(1f, animationSpec = tween(VANISH_ANIMATION_DURATION_MS))
+            } finally {
+                // In a finally so a rapid re-toggle that supersedes this trigger (cancelling this
+                // effect before animateTo finishes) still commits the pending change instead of
+                // silently dropping it.
+                onItemCheckedChange(id, checked)
+                vanishingItemId = null
+            }
+        }
+    }
+
     Card(
         modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -72,7 +108,13 @@ fun ItemsInBagList(
                     items(items, key = { itemKey(it) }) { item ->
                         ItemInBag(
                             item = item,
-                            onCheckedChange = { checked -> onItemCheckedChange(item.id, checked) },
+                            checkedOverride = if (item.id == vanishingItemId) vanishTargetChecked else null,
+                            onCheckedChange = { checked ->
+                                // Trigger the vanish animation instead of committing immediately; the
+                                // LaunchedEffect above commits the real change once it finishes.
+                                vanishTargetChecked = checked
+                                vanishingItemId = item.id
+                            },
                             onQuantityChange = { quantity ->
                                 onItemQuantityChange(
                                     item.id,
@@ -83,7 +125,14 @@ fun ItemsInBagList(
                                 onItemDurationIndependantChange(item.id, durationIndependant)
                             },
                             onDelete = { onItemDelete(item.id) },
-                            modifier = Modifier.animateItem()
+                            modifier = Modifier
+                                .animateItem()
+                                .graphicsLayer {
+                                    if (item.id == vanishingItemId) {
+                                        translationY = vanishProgress.value * size.height * VANISH_SLIDE_FACTOR
+                                        alpha = 1f - vanishProgress.value
+                                    }
+                                }
                         )
                     }
                 }

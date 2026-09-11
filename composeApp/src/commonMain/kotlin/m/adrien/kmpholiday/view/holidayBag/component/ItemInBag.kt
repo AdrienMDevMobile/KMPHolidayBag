@@ -53,7 +53,10 @@ fun ItemInBag(
     onQuantityChange: (Int) -> Unit = {},
     onDurationIndependantChange: (Boolean) -> Unit = {},
     onDelete: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Lets the parent show the checkbox as already toggled while a vanish animation is still
+    // playing, ahead of the real state commit that happens once it finishes.
+    checkedOverride: Boolean? = null
 ) {
     // Fades the row when checked, so the check action itself has visible feedback beyond the
     // list reorder animateItem() gives it.
@@ -90,6 +93,7 @@ fun ItemInBag(
                 ItemInBagCheckOptions(
                     item,
                     onCheckedChange,
+                    checkedOverride = checkedOverride,
                 )
             }
         }
@@ -164,6 +168,7 @@ private fun ItemInBagCheckOptions(
     item: ItemInBagUiState.CheckMode,
     onCheckedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
+    checkedOverride: Boolean? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -182,7 +187,7 @@ private fun ItemInBagCheckOptions(
             contentAlignment = Alignment.Center
         ) {
             Checkbox(
-                checked = item.checked,
+                checked = checkedOverride ?: item.checked,
                 onCheckedChange = { checked -> onCheckedChange(checked) },
             )
         }
