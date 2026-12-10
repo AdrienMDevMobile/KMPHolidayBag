@@ -1,0 +1,135 @@
+package m.adrien.kmpholiday.view.holidayBag
+
+import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import m.adrien.kmpholiday.domain.HolidayBagReminder
+import m.adrien.kmpholiday.domain.ItemInBag
+import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
+import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HolidayBagReminderViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+
+    private val holiday = HolidayBagReminder(
+        id = HOLIDAY_ID,
+        name = "Beach",
+        duration = 3,
+        items = listOf(
+            ItemInBag(name = "Swimsuit", id = "swimsuit", checked = false, quantity = 1, isDurationIndependant = true),
+            ItemInBag(name = "Socks", id = "socks", checked = false, quantity = 1, isDurationIndependant = false),
+        )
+    )
+
+    private lateinit var repository: FakeHolidayBagReminderRepository
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+        repository = FakeHolidayBagReminderRepository(holiday)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun newViewModel() = HolidayBagReminderViewModel(
+        holidayRepository = repository,
+        settingsRepository = FakeSettingsRepository(),
+        savedStateHandle = SavedStateHandle(mapOf("holidayId" to HOLIDAY_ID)),
+    )
+
+    private fun TestScope.collectUiState(viewModel: HolidayBagReminderViewModel) {
+        backgroundScope.launch(dispatcher) { viewModel.uiState.collect {} }
+    }
+
+    @Test
+    fun toggleItemChecked_persists_writes_in_call_order_even_when_first_write_is_slower() = runTest(dispatcher) {
+        // Make the "check" write much slower than the "uncheck" write: without serialization the
+        // uncheck would land first and the item would end up checked.
+        repository.checkDelayMs = { checked -> if (checked) 100L else 1L }
+        val viewModel = newViewModel()
+
+        viewModel.toggleItemChecked("swimsuit", true)
+        viewModel.toggleItemChecked("swimsuit", false)
+        advanceUntilIdle()
+
+        assertEquals(listOf("swimsuit" to true, "swimsuit" to false), repository.appliedChecks)
+        assertEquals(false, repository.state.value.items.first { it.id == "swimsuit" }.checked)
+    }
+
+    @Test
+    fun checked_items_are_sorted_to_the_bottom_of_uiState() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+        collectUiState(viewModel)
+
+        viewModel.toggleItemChecked("swimsuit", true)
+        advanceUntilIdle()
+
+        val value = assertIs<HolidayBagReminderUiState.Value>(viewModel.uiState.value)
+        assertEquals(listOf("socks", "swimsuit"), value.items.map { it.id })
+    }
+
+    @Test
+    fun onNavigationEventProcessed_removes_the_event() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+
+        viewModel.onBackPressed()
+        advanceUntilIdle()
+        val event = viewModel.navigationEvents.value.single()
+
+        viewModel.onNavigationEventProcessed(event.id)
+
+        assertTrue(viewModel.navigationEvents.value.isEmpty())
+    }
+
+    @Test
+    fun updateItemQuantity_and_deleteItem_reach_the_repository() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+
+        viewModel.updateItemQuantity("socks", 4)
+        viewModel.deleteItem("swimsuit")
+        advanceUntilIdle()
+
+        assertEquals(listOf("swimsuit"), repository.deletedItems)
+        assertEquals(listOf("socks"), repository.state.value.items.map { it.id })
+        assertEquals(4, repository.state.value.items.single().quantity)
+    }
+
+    @Test
+    fun toggleEditMode_switches_items_between_check_and_edit_mode() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+        collectUiState(viewModel)
+        advanceUntilIdle()
+
+        val checkValue = assertIs<HolidayBagReminderUiState.Value>(viewModel.uiState.value)
+        assertTrue(checkValue.items.all { it is ItemInBagUiState.CheckMode })
+
+        viewModel.toggleEditMode()
+        advanceUntilIdle()
+
+        val editValue = assertIs<HolidayBagReminderUiState.Value>(viewModel.uiState.value)
+        assertTrue(editValue.isEditingOn)
+        assertTrue(editValue.items.all { it is ItemInBagUiState.EditMode })
+    }
+
+    private companion object {
+        const val HOLIDAY_ID = "beach"
+    }
+}

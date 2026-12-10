@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import m.adrien.kmpholiday.domain.ItemInBag
 import m.adrien.kmpholiday.domain.repository.HolidayBagReminderRepository
 import m.adrien.kmpholiday.domain.repository.SettingsRepository
@@ -74,9 +76,15 @@ class HolidayBagReminderViewModel(
         _showFixedQtyExplanation.value = !_showFixedQtyExplanation.value
     }
 
+    // Serializes check writes so rapid successive toggles are persisted in call order; without it
+    // each launch races the others and the last user action may not be the last write.
+    private val checkMutex = Mutex()
+
     fun toggleItemChecked(itemId: String, checked: Boolean) {
         viewModelScope.launch {
-            holidayRepository.checkItemInBag(holidayId, itemId, checked)
+            checkMutex.withLock {
+                holidayRepository.checkItemInBag(holidayId, itemId, checked)
+            }
         }
     }
 
@@ -176,7 +184,7 @@ class HolidayBagReminderViewModel(
     }
 
     fun onNavigationEventProcessed(eventId: String) {
-        _navigationEvents.value.filterNot { navigationEvent -> navigationEvent.id == eventId }
+        _navigationEvents.update { events -> events.filterNot { it.id == eventId } }
     }
 
 }

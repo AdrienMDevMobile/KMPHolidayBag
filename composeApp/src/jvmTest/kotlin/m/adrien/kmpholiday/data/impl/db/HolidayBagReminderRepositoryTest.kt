@@ -13,6 +13,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+// Lives in jvmTest rather than commonTest: it needs a real Room database via BundledSQLiteDriver and
+// Dispatchers.IO, which aren't available from common code here. ViewModel logic is covered in commonTest.
 class HolidayBagReminderRepositoryTest {
 
     private fun newInMemoryDb(): AppDatabase =

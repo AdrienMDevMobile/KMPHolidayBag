@@ -11,9 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -26,6 +27,8 @@ import kmpholiday.composeapp.generated.resources.fixed_qty_info_content_descript
 import kmpholiday.composeapp.generated.resources.items_list_empty
 import kmpholiday.composeapp.generated.resources.quantity_column_title
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 
 // LazyColumn key for a row. Deliberately includes the checked state for CheckMode items, not just
@@ -36,6 +39,8 @@ import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 // list to jump to the bottom on check. Folding `checked` into the key means the toggled row's key
 // changes at the exact toggle frame, so Compose sees a removed key + an inserted key instead of
 // "the same key moved", and never auto-follows it.
+// EditMode keys are id-only, so toggling edit mode replaces every row; the resulting full-list
+// cross-fade is expected.
 private fun itemKey(item: ItemInBagUiState): String = when (item) {
     is ItemInBagUiState.CheckMode -> "${item.id}_${item.checked}"
     is ItemInBagUiState.EditMode -> item.id
@@ -43,6 +48,14 @@ private fun itemKey(item: ItemInBagUiState): String = when (item) {
 
 private const val VANISH_ANIMATION_DURATION_MS = 300
 private const val VANISH_SLIDE_FACTOR = 1.5f
+
+// A check toggle that is animating out (or waiting for the repository to reflect it).
+private class PendingCheck(val target: Boolean) {
+    val progress = Animatable(0f)
+    var job: Job? = null
+    // Set when the user re-toggles the same item mid-animation: the change is abandoned, not committed.
+    var revoked = false
+}
 
 @Composable
 fun ItemsInBagList(
@@ -59,23 +72,45 @@ fun ItemsInBagList(
     // otherwise move the tapped row to its new position instantly. Instead we defer the actual commit
     // until a slide-down-and-fade animation finishes playing at the row's current position, so the
     // tapped item visibly vanishes before the reorder happens.
-    var vanishingItemId by remember { mutableStateOf<String?>(null) }
-    var vanishTargetChecked by remember { mutableStateOf(false) }
-    val vanishProgress = remember { Animatable(0f) }
+    //
+    // Each item gets its own PendingCheck so concurrent vanishes don't interfere. An entry is kept
+    // after the commit (row stays fully faded out) until `items` actually reflects the new state;
+    // clearing it earlier would briefly redraw the row at its old position before the reorder.
+    val pending = remember { mutableStateMapOf<String, PendingCheck>() }
+    val scope = rememberCoroutineScope()
+    val latestItems by rememberUpdatedState(items)
+    val latestOnItemCheckedChange by rememberUpdatedState(onItemCheckedChange)
 
-    LaunchedEffect(vanishingItemId, vanishTargetChecked) {
-        val id = vanishingItemId
-        if (id != null) {
-            val checked = vanishTargetChecked
+    LaunchedEffect(items) {
+        val settled = pending.filter { (id, check) ->
+            val current = items.firstOrNull { it.id == id }
+            current == null ||
+                (current is ItemInBagUiState.CheckMode && current.checked == check.target)
+        }.keys
+        settled.forEach { pending.remove(it) }
+    }
+
+    fun onCheckToggled(id: String, checked: Boolean) {
+        val existing = pending[id]
+        if (existing != null) {
+            // Already committed and waiting for the repository: the row is invisible, ignore taps.
+            if (existing.job?.isActive != true) return
+            // Re-toggle mid-animation: the user went back to the original state, so nothing to write.
+            existing.revoked = true
+            existing.job?.cancel()
+            pending.remove(id)
+            return
+        }
+        val check = PendingCheck(checked)
+        pending[id] = check
+        check.job = scope.launch {
             try {
-                vanishProgress.snapTo(0f)
-                vanishProgress.animateTo(1f, animationSpec = tween(VANISH_ANIMATION_DURATION_MS))
+                check.progress.animateTo(1f, animationSpec = tween(VANISH_ANIMATION_DURATION_MS))
             } finally {
-                // In a finally so a rapid re-toggle that supersedes this trigger (cancelling this
-                // effect before animateTo finishes) still commits the pending change instead of
-                // silently dropping it.
-                onItemCheckedChange(id, checked)
-                vanishingItemId = null
+                // In a finally so leaving the screen mid-animation still persists the user's tap.
+                if (!check.revoked && latestItems.any { it.id == id }) {
+                    latestOnItemCheckedChange(id, checked)
+                }
             }
         }
     }
@@ -106,14 +141,14 @@ fun ItemsInBagList(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(items, key = { itemKey(it) }) { item ->
+                        val pendingCheck = pending[item.id]
                         ItemInBag(
                             item = item,
-                            checkedOverride = if (item.id == vanishingItemId) vanishTargetChecked else null,
+                            checkedOverride = pendingCheck?.target,
                             onCheckedChange = { checked ->
-                                // Trigger the vanish animation instead of committing immediately; the
-                                // LaunchedEffect above commits the real change once it finishes.
-                                vanishTargetChecked = checked
-                                vanishingItemId = item.id
+                                // Trigger the vanish animation instead of committing immediately;
+                                // onCheckToggled commits the real change once it finishes.
+                                onCheckToggled(item.id, checked)
                             },
                             onQuantityChange = { quantity ->
                                 onItemQuantityChange(
@@ -128,9 +163,10 @@ fun ItemsInBagList(
                             modifier = Modifier
                                 .animateItem()
                                 .graphicsLayer {
-                                    if (item.id == vanishingItemId) {
-                                        translationY = vanishProgress.value * size.height * VANISH_SLIDE_FACTOR
-                                        alpha = 1f - vanishProgress.value
+                                    if (pendingCheck != null) {
+                                        val progress = pendingCheck.progress.value
+                                        translationY = progress * size.height * VANISH_SLIDE_FACTOR
+                                        alpha = 1f - progress
                                     }
                                 }
                         )

@@ -1,6 +1,5 @@
 package m.adrien.kmpholiday.view.holidayBag.component
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -58,11 +56,10 @@ fun ItemInBag(
     // playing, ahead of the real state commit that happens once it finishes.
     checkedOverride: Boolean? = null
 ) {
-    // Fades the row when checked, so the check action itself has visible feedback beyond the
-    // list reorder animateItem() gives it.
-    val rowAlpha by animateFloatAsState(
-        targetValue = if (item is ItemInBagUiState.CheckMode && item.checked) CHECKED_ROW_ALPHA else 1f
-    )
+    // Dims checked rows. Not animated: the row's LazyColumn key includes `checked`, so a toggle
+    // creates a new row anyway; using checkedOverride applies the dimming as soon as the user taps.
+    val isChecked = checkedOverride ?: (item as? ItemInBagUiState.CheckMode)?.checked ?: false
+    val rowAlpha = if (isChecked) CHECKED_ROW_ALPHA else 1f
 
     Row(
         modifier = modifier
