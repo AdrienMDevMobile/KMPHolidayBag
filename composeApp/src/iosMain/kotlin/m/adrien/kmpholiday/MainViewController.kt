@@ -1,10 +1,9 @@
 package m.adrien.kmpholiday
 
 import androidx.compose.ui.window.ComposeUIViewController
-import m.adrien.kmpholiday.di.initKoin
 
+// Koin is started once in iOSApp.init (Swift): this function can run again when SwiftUI
+// recreates the view, and startKoin throws if called twice.
 fun MainViewController() = ComposeUIViewController {
-    // Initialize Koin for iOS
-    initKoin()
     App()
 }
