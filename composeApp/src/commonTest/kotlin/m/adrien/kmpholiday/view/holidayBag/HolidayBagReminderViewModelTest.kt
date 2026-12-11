@@ -129,6 +129,21 @@ class HolidayBagReminderViewModelTest {
         assertTrue(editValue.items.all { it is ItemInBagUiState.EditMode })
     }
 
+    @Test
+    fun changeHolidayDuration_applies_valid_input_and_ignores_invalid_input() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+
+        viewModel.changeHolidayDuration("10")
+        advanceUntilIdle()
+        assertEquals(10, repository.state.value.duration)
+
+        listOf("-3", "", "abc").forEach { invalid ->
+            viewModel.changeHolidayDuration(invalid)
+            advanceUntilIdle()
+            assertEquals(10, repository.state.value.duration, "input '$invalid' should be ignored")
+        }
+    }
+
     private companion object {
         const val HOLIDAY_ID = "beach"
     }

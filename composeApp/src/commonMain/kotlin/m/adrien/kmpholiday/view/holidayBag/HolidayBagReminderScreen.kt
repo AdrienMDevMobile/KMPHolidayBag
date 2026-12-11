@@ -110,7 +110,7 @@ fun HolidayBagReminderPage(
     onItemDelete: (String) -> Unit = {},
     showFixedQtyExplanation: Boolean = false,
     onFixedQtyInfoClick: () -> Unit = {},
-    onDurationChange: (Int) -> Unit,
+    onDurationChange: (String) -> Unit,
     onReinitialize: () -> Unit,
     onValidateReinitialize: () -> Unit,
     onCancelReinitialize: () -> Unit,

@@ -47,12 +47,12 @@ fun HolidayHeader(
     durationDay: Int,
     isEditing: Boolean,
     onEditModeToggle: () -> Unit,
-    onDurationChange: (Int) -> Unit,
+    onDurationChange: (String) -> Unit,
     onReinitialize: () -> Unit,
     onBackPressed: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var durationText by remember { mutableStateOf(durationDay.toString()) }
+    var durationText by remember(durationDay, isEditing) { mutableStateOf(durationDay.toString()) }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -89,8 +89,7 @@ fun HolidayHeader(
                     durationText = newText
                 },
                 onSave = {
-                    val newDuration = durationText.toIntOrNull() ?: durationDay
-                    onDurationChange(newDuration)
+                    onDurationChange(durationText)
                     onEditModeToggle()
                 },
                 onCancel = {

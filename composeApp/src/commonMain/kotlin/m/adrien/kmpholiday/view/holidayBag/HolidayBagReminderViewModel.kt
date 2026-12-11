@@ -110,9 +110,10 @@ class HolidayBagReminderViewModel(
         }
     }
 
-    fun changeHolidayDuration(duration: Int) {
+    fun changeHolidayDuration(duration: String) {
+        if (getDurationGetErrorCode(duration) != null) return
         viewModelScope.launch {
-            holidayRepository.setHolidayDuration(holidayId, duration)
+            holidayRepository.setHolidayDuration(holidayId, duration.toInt())
         }
     }
 
