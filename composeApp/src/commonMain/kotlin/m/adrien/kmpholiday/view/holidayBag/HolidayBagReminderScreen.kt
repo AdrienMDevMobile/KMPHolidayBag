@@ -86,13 +86,13 @@ fun HolidayBagReminderScreen(
             viewModel.showInitializeDialog(currentDuration)
         },
         onValidateReinitialize = {
-            viewModel.reinitializeHolidayWithDuration()
+            viewModel.confirmReset()
         },
         onCancelReinitialize = {
             viewModel.hideInitializeDialog()
         },
         onReinitializeDurationChange = { newDuration ->
-            viewModel.updateInitializeDialogDuration(newDuration)
+            viewModel.onDurationTextChangedInResetConfirmation(newDuration)
         },
         onBackPressed = { viewModel.onBackPressed() },
     )

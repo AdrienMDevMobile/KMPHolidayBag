@@ -144,6 +144,24 @@ class HolidayBagReminderViewModelTest {
         }
     }
 
+    @Test
+    fun reset_dialog_cleared_text_falls_back_to_default_duration() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+        viewModel.showInitializeDialog(currentDuration = 5)
+
+        viewModel.onDurationTextChangedInResetConfirmation("12")
+        viewModel.onDurationTextChangedInResetConfirmation("1")
+        viewModel.onDurationTextChangedInResetConfirmation("")
+        assertEquals("", viewModel.initializeBagDialogUiState.value?.duration)
+        assertEquals(null, viewModel.initializeBagDialogUiState.value?.error)
+
+        viewModel.confirmReset()
+        advanceUntilIdle()
+
+        assertEquals(5, repository.state.value.duration)
+        assertEquals(null, viewModel.initializeBagDialogUiState.value)
+    }
+
     private companion object {
         const val HOLIDAY_ID = "beach"
     }

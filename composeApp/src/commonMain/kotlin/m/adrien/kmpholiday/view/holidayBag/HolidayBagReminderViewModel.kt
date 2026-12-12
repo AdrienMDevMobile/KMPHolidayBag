@@ -117,7 +117,7 @@ class HolidayBagReminderViewModel(
         }
     }
 
-    fun reinitializeHolidayWithDuration() {
+    fun confirmReset() {
         viewModelScope.launch {
             val currentState = _initializeBagDialogUiState.value ?: return@launch
             val durationString =
@@ -150,13 +150,9 @@ class HolidayBagReminderViewModel(
         }
     }
 
-    fun updateInitializeDialogDuration(duration: String) {
-        if (duration.isBlank()) {
-            //No error if blank : take previous iteration's duration as default value
-            return
-        }
-
-        val error = getDurationGetErrorCode(duration)
+    fun onDurationTextChangedInResetConfirmation(duration: String) {
+        //No error if blank : take previous iteration's duration as default value
+        val error = if (duration.isBlank()) null else getDurationGetErrorCode(duration)
 
         _initializeBagDialogUiState.value = _initializeBagDialogUiState.value?.copy(
             duration = duration,
