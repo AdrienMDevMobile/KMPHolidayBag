@@ -30,7 +30,6 @@ class HolidayBagReminderViewModel(
     settingsRepository: SettingsRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    @OptIn(SavedStateHandleSaveableApi::class)
     private val holidayId = savedStateHandle.get<String>("holidayId") ?: ""
 
     private var isEditingOn: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -104,9 +103,12 @@ class HolidayBagReminderViewModel(
 
     private fun editItem(itemId: String, transform: (ItemInBag) -> ItemInBag) {
         viewModelScope.launch {
-            val currentItem = holidayRepository.get(holidayId).first().items.find { it.id == itemId }
-                ?: return@launch
-            holidayRepository.edit(holidayId, itemId, transform(currentItem))
+            checkMutex.withLock {
+                val currentItem =
+                    holidayRepository.get(holidayId).first().items.find { it.id == itemId }
+                        ?: return@withLock
+                holidayRepository.edit(holidayId, itemId, transform(currentItem))
+            }
         }
     }
 
@@ -131,7 +133,7 @@ class HolidayBagReminderViewModel(
                 )
                 _initializeBagDialogUiState.value = null
             } else {
-                _initializeBagDialogUiState.value = currentState?.copy(
+                _initializeBagDialogUiState.value = currentState.copy(
                     error = error
                 )
             }
