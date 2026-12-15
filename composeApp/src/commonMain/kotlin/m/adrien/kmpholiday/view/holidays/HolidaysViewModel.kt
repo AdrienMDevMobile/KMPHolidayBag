@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -15,11 +16,12 @@ import m.adrien.kmpholiday.view.holidays.value.HolidaysNavigationEvent
 class HolidaysViewModel(
     repository: HolidayBagReminderPreviewsRepository
 ) : ViewModel() {
-    val uiState: StateFlow<HolidayBagRemindersUiState> = repository.get().map { list ->
+    val uiState: StateFlow<HolidayBagRemindersUiState> = repository.get().map<_, HolidayBagRemindersUiState> { list ->
         HolidayBagRemindersUiState.Success(
             list.map { it.toUi() }
         )
-    }.stateIn(
+    }.catch { emit(HolidayBagRemindersUiState.Error(it.message ?: "Unknown error")) }
+        .stateIn(
             scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HolidayBagRemindersUiState.Loading
         )
