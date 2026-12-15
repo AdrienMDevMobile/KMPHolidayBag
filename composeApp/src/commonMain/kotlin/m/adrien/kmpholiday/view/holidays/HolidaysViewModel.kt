@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import m.adrien.kmpholiday.domain.repository.HolidayBagReminderPreviewsRepository
 import m.adrien.kmpholiday.view.holidays.value.HolidaysNavigationEvent
 
@@ -31,18 +30,14 @@ class HolidaysViewModel(
     private val _navigationEvents = MutableStateFlow<List<HolidaysNavigationEvent>>(emptyList())
 
     fun onHolidayClick(holidayId: String) {
-        viewModelScope.launch {
-            _navigationEvents.update { currentEvents ->
-                currentEvents + HolidaysNavigationEvent.NavigateToHoliday(holidayId)
-            }
+        _navigationEvents.update { currentEvents ->
+            currentEvents + HolidaysNavigationEvent.NavigateToHoliday(holidayId)
         }
     }
 
     fun onSettingsClick() {
-        viewModelScope.launch {
-            _navigationEvents.update { currentEvents ->
-                currentEvents + HolidaysNavigationEvent.NavigateToSettings
-            }
+        _navigationEvents.update { currentEvents ->
+            currentEvents + HolidaysNavigationEvent.NavigateToSettings
         }
     }
 

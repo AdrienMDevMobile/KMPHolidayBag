@@ -132,8 +132,7 @@ fun HolidayBagReminderPage(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp)
-                        .windowInsetsPadding(WindowInsets.safeDrawing),
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     HolidayHeader(

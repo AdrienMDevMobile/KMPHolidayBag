@@ -57,7 +57,6 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.datastore.preferences)
-            implementation(libs.koin.android)
             implementation(libs.androidx.room3.sqlite.wrapper)
         }
         commonTest.dependencies {

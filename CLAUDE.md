@@ -25,8 +25,9 @@ Common (`commonTest`) tests run on the JVM target via `jvmTest`; there's also `i
 and `connectedAndroidTest` for on-device/emulator Android instrumentation tests.
 
 Android is the primary development/testing target — assume that's the platform in use unless told otherwise.
-Write `commonTest` coverage for new repository/ViewModel logic; the existing test suite is currently a
-placeholder, but new logic should raise that bar rather than match it.
+Write tests for new logic: ViewModel logic in `commonTest` (with fakes, see
+`view/holidayBag/FakeHolidayBagReminderRepository.kt`), Room repository logic in `jvmTest`
+(`HolidayBagReminderRepositoryTest`, in-memory DB via `BundledSQLiteDriver`).
 
 Never launch the app yourself if not requested (`./gradlew :composeApp:run`, installing/running the Android build, opening
 Xcode and running the iOS app, etc.). Verify changes via compiling, `jvmTest`/`allTests`, `lint`/`check`, and
@@ -42,13 +43,14 @@ don't follow that precedent for new code).
 The app compiles for `androidMain`, `iosMain`, `jvmMain`, sharing everything possible in `commonMain`.
 Platform-specific behavior is implemented via Kotlin's `expect`/`actual` mechanism in matching file paths
 across source sets (e.g. `util/PlatformUtils.kt`, `util/ScreenKeepOn.kt`,
-`data/impl/cache/HolidayBagReminderCacheFactory.kt`, `data/impl/SettingsRepositoryImpl.kt`,
+`data/impl/db/HolidayBagReminderDatabaseFactory.kt`, `data/impl/SettingsRepositoryImpl.kt`,
 `di/KoinInitializer.kt`). When adding a new platform-dependent capability, follow this same pattern: declare
 `expect` in `commonMain`, implement `actual` in each of the three platform source sets.
 
 Each platform's entry point wires up Koin and any context-dependent singletons before rendering `App()`:
-- Android (`MainActivity.kt`): `initKoin()`, then `HolidayBagReminderCacheFactory.init(context)` and
-  `SettingsRepositoryImpl.init(context)` (Android's DataStore-backed cache/settings need a `Context`).
+- Android (`HolidayApplication.kt`, not `MainActivity`, so it runs once per process and survives rotation):
+  `HolidayBagReminderDatabaseFactory.init(context)` and `SettingsRepositoryImpl.init(context)` (the Room
+  database and DataStore settings need a `Context`), then `initKoin()`.
 - JVM (`main.kt`): just `initKoin()`, then opens a Compose `Window`.
 - iOS (`MainViewController.kt`): equivalent Koin init before returning the UIViewController.
 
@@ -68,18 +70,17 @@ Each platform's entry point wires up Koin and any context-dependent singletons b
 
 ### Data layer
 
-- `data/impl/` holds the common implementations. `HolidayBagReminderRepositoryImpl` combines static trip
-  definitions (`StaticDatas.listOfHolidayBagReminder`, hardcoded packing-list templates) with a per-instance
-  cache holding user state (checked items, chosen duration) — trip *content* is currently static, only the
-  user's progress through a trip is mutable/cached. `HolidayBagReminderRepository.edit()` is a stub that
-  always returns `false`, and `HolidayBagReminderViewModel` has commented-out item-editing methods
-  (`updateHolidayName`, `addItem`, `removeItem`, etc.) — user-editable items/trips are on the roadmap but not
-  yet implemented, so expect to build this out rather than treat the stub as final.
-- The cache (`HolidayBagReminderInfosInstanceCache`) is obtained via the `expect object
-  HolidayBagReminderCacheFactory`: Android uses a DataStore-backed implementation
-  (`DataStoreHolidayBagReminderInfosInstanceCache`), other platforms fall back to
-  `InMemoryHolidayBagReminderInfosInstanceCache` (in-memory only, not persisted — see TODO in that file).
-- `data/converter/` converts between `data/*Data` (serializable/storage shapes) and `domain/*` models.
+- Trips and their items are stored in a Room database (`data/impl/db/`: `AppDatabase`, entities,
+  `HolidayBagReminderDao`, `HolidayBagReminderDbConverter` for entity <-> domain). The database is built per
+  platform by the `expect object HolidayBagReminderDatabaseFactory`, and is persisted on all three platforms.
+- `HolidayBagReminderDatabaseSeeder.ensureSeeded()` fills an empty database once from the built-in templates
+  (`StaticDatas.listOfHolidayBagReminder`). Only the two `get()` methods (`HolidayBagReminderRepositoryImpl`,
+  `HolidayBagReminderPreviewsRepositoryImpl`) call it: every write happens after the screen has loaded the
+  trip via `get()`. A new write path that can run before any `get()` must seed first.
+- `HolidayBagReminderRepositoryImpl` reads and writes the database directly: checking items, duration, reset,
+  and item editing (`edit()` for quantity / fixed-quantity flag, `deleteItem()`). Adding items and renaming
+  trips aren't implemented yet.
+- `SettingsRepositoryImpl` is `expect`/`actual` (DataStore on Android).
 
 ### View layer
 

@@ -28,20 +28,16 @@ class HolidayBagReminderRepositoryImpl(
     }
 
     override suspend fun checkItemInBag(holidayId: HolidayBagReminderId, itemId: ItemInBagId, checked: Boolean): Boolean {
-        seeder.ensureSeeded()
         dao.updateChecked(holidayId, itemId, checked)
         return true
     }
 
     override suspend fun setHolidayDuration(holidayId: HolidayBagReminderId, duration: Int): Boolean {
-        seeder.ensureSeeded()
         dao.updateDuration(holidayId, duration)
         return true
     }
 
     override suspend fun edit(holidayId: HolidayBagReminderId, itemId: ItemInBagId, newItem: ItemInBag): Boolean {
-        //TODO ensure seeded everywhere ?
-        seeder.ensureSeeded()
         dao.updateItem(
             holidayId = holidayId,
             itemId = itemId,
@@ -54,13 +50,11 @@ class HolidayBagReminderRepositoryImpl(
     }
 
     override suspend fun deleteItem(holidayId: HolidayBagReminderId, itemId: ItemInBagId): Boolean {
-        seeder.ensureSeeded()
         dao.deleteItem(holidayId, itemId)
         return true
     }
 
     override suspend fun resetWithNewDuration(id: HolidayBagReminderId, duration: Int): Boolean {
-        seeder.ensureSeeded()
         dao.resetWithNewDuration(id, duration)
         return true
     }

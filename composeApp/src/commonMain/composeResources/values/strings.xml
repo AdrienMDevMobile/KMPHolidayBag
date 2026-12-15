@@ -23,6 +23,7 @@
     <string name="save_button">Save</string>
     <string name="validate_button">Validate</string>
     <string name="new_duration_label">New Duration (days)</string>
+    <string name="duration_days_label">Duration (days)</string>
     <string name="decrease_quantity_content_description">Decrease quantity</string>
     <string name="increase_quantity_content_description">Increase quantity</string>
     <string name="delete_item_content_description">Delete item</string>
@@ -33,4 +34,6 @@
 
     <!-- Error Messages -->
     <string name="error_failed_to_load_holiday_data">Failed to load holiday data</string>
+    <string name="error_duration_invalid_number">Please enter a valid number</string>
+    <string name="error_duration_negative">Duration cannot be negative</string>
 </resources>

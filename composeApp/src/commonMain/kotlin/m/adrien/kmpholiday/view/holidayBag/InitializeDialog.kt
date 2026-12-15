@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.cancel_button
+import kmpholiday.composeapp.generated.resources.error_duration_negative
 import kmpholiday.composeapp.generated.resources.new_duration_label
 import kmpholiday.composeapp.generated.resources.validate_button
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
@@ -68,7 +69,7 @@ fun InitializeDialog(
                     isError = uiState.error != null,
                     supportingText = {
                         if (uiState.error != null) {
-                            Text(uiState.error)
+                            Text(stringResource(uiState.error))
                         }
                     },
                     singleLine = true,
@@ -122,7 +123,7 @@ fun InitializeDialogErrorPreview() {
         uiState = InitializeBagDialogUiState(
             durationDefault = 7,
             duration = "-1",
-            error = "Duration cannot be negative"
+            error = Res.string.error_duration_negative
         ),
         onValidate = {},
         onCancel = {},

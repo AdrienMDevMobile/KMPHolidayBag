@@ -3,7 +3,9 @@ package m.adrien.kmpholiday.view.holidayBag
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import kmpholiday.composeapp.generated.resources.Res
+import kmpholiday.composeapp.generated.resources.error_duration_invalid_number
+import kmpholiday.composeapp.generated.resources.error_duration_negative
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +26,7 @@ import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagNavigationEvent
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
 import m.adrien.kmpholiday.view.holidayBag.value.toUiState
+import org.jetbrains.compose.resources.StringResource
 
 class HolidayBagReminderViewModel(
     val holidayRepository: HolidayBagReminderRepository,
@@ -140,13 +143,13 @@ class HolidayBagReminderViewModel(
         }
     }
 
-    private fun getDurationGetErrorCode(duration: String): String? {
+    private fun getDurationGetErrorCode(duration: String): StringResource? {
         val durationInt = duration.toIntOrNull()
 
         return if (durationInt == null) {
-            "Please enter a valid number"
+            Res.string.error_duration_invalid_number
         } else if (durationInt < 0) {
-            "Duration cannot be negative"
+            Res.string.error_duration_negative
         } else {
             null
         }
@@ -174,11 +177,8 @@ class HolidayBagReminderViewModel(
 
     fun onBackPressed() {
         // Emit navigation event as a one-time event
-        viewModelScope.launch {
-            _navigationEvents.update { currentEvents ->
-                currentEvents + HolidayBagNavigationEvent.NavigateBack
-            }
-
+        _navigationEvents.update { currentEvents ->
+            currentEvents + HolidayBagNavigationEvent.NavigateBack
         }
     }
 

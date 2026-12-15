@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.back_button_content_description
 import kmpholiday.composeapp.generated.resources.cancel_button
+import kmpholiday.composeapp.generated.resources.duration_days_label
 import kmpholiday.composeapp.generated.resources.duration_label
 import kmpholiday.composeapp.generated.resources.edit_duration_content_description
 import kmpholiday.composeapp.generated.resources.reinitialize_holiday_content_description
@@ -122,7 +122,7 @@ fun HolidayHeaderEditMode(
         TextField(
             value = durationText,
             onValueChange = onDurationTextChange,
-            label = { Text("Duration (days)") },
+            label = { Text(stringResource(Res.string.duration_days_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number
