@@ -13,15 +13,15 @@ import platform.UIKit.UIApplication
 actual fun KeepScreenOn(keepScreenOn: Boolean) {
     DisposableEffect(keepScreenOn) {
         val application = UIApplication.sharedApplication
-        val wasIdleTimerDisabled = application.isIdleTimerDisabled
+        val wasIdleTimerDisabled = application.isIdleTimerDisabled()
         
         if (keepScreenOn) {
-            application.isIdleTimerDisabled = true
+            application.setIdleTimerDisabled(true)
         }
         
         onDispose {
             // Restore the previous state when this composable is disposed
-            application.isIdleTimerDisabled = wasIdleTimerDisabled
+            application.setIdleTimerDisabled(wasIdleTimerDisabled)
         }
     }
 }
