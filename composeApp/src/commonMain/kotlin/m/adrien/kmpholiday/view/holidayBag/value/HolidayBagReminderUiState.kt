@@ -1,8 +1,7 @@
 package m.adrien.kmpholiday.view.holidayBag.value
 
-import m.adrien.kmpholiday.view.holidays.HolidayPalette
 import m.adrien.kmpholiday.view.shared.NavigationEvent
-import m.adrien.kmpholiday.view.shared.scene.HolidayScene
+import m.adrien.kmpholiday.view.shared.theme.HolidayPalette
 
 sealed class HolidayBagNavigationEvent: NavigationEvent() {
     data object NavigateBack : HolidayBagNavigationEvent()
@@ -23,7 +22,6 @@ sealed class HolidayBagReminderUiState {
         val isEditingOn: Boolean = false,
         val isComplete: Boolean = false,
         val palette: HolidayPalette = HolidayPalette.Other,
-        val scene: HolidayScene = HolidayScene.Wood,
     ) : HolidayBagReminderUiState()
 
     data class Error(val message: String) : HolidayBagReminderUiState()

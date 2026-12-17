@@ -1,5 +1,6 @@
 package m.adrien.kmpholiday.view.shared.scene
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +46,19 @@ fun WoodSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() 
 @Composable
 fun WoodSurfaceWithKnots(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
     Wood(modifier, withKnots = true, content)
+
+/** Night wood: the same wood under a navy veil, so the grain stays visible. */
+@Composable
+fun WoodNightSurface(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
+    Wood(modifier, withKnots = false) { NightVeil(); content() }
+
+/** Night wood with knots. */
+@Composable
+fun WoodNightSurfaceWithKnots(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) =
+    Wood(modifier, withKnots = true) { NightVeil(); content() }
+
+@Composable
+private fun BoxScope.NightVeil() = Box(Modifier.matchParentSize().background(NightTop.copy(alpha = 0.5f)))
 
 private class Knot(val center: Offset, val radius: Float)
 
@@ -144,3 +158,7 @@ fun WoodSurfacePreview() = WoodSurface(Modifier.fillMaxSize()) {}
 @Preview
 @Composable
 fun WoodSurfaceWithKnotsPreview() = WoodSurfaceWithKnots(Modifier.fillMaxSize()) {}
+
+@Preview
+@Composable
+fun WoodNightSurfaceWithKnotsPreview() = WoodNightSurfaceWithKnots(Modifier.fillMaxSize()) {}

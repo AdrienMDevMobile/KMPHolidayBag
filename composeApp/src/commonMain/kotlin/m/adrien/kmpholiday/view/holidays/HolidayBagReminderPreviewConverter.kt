@@ -1,7 +1,7 @@
 package m.adrien.kmpholiday.view.holidays
 
 import m.adrien.kmpholiday.domain.HolidayBagReminderPreview
-import m.adrien.kmpholiday.domain.HolidayCategory
+import m.adrien.kmpholiday.view.shared.theme.toPalette
 
 fun HolidayBagReminderPreview.toUi(): HolidayBagReminderPreviewUiState {
     return HolidayBagReminderPreviewUiState(
@@ -9,11 +9,4 @@ fun HolidayBagReminderPreview.toUi(): HolidayBagReminderPreviewUiState {
         id = this.id,
         palette = category.toPalette(),
     )
-}
-
-fun HolidayCategory.toPalette(): HolidayPalette = when (this) {
-    HolidayCategory.Beach -> HolidayPalette.Beach
-    HolidayCategory.Ski -> HolidayPalette.Ski
-    HolidayCategory.Dance -> HolidayPalette.Dance
-    HolidayCategory.Other -> HolidayPalette.Other
 }

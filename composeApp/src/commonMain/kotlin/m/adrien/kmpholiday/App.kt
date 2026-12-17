@@ -1,6 +1,5 @@
 package m.adrien.kmpholiday
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
@@ -11,12 +10,13 @@ import m.adrien.kmpholiday.view.holidayBag.HolidayBagReminderScreen
 import m.adrien.kmpholiday.view.holidays.HolidaysScreen
 import m.adrien.kmpholiday.view.holidays.HolidaysViewModel
 import m.adrien.kmpholiday.view.settings.SettingsScreen
+import m.adrien.kmpholiday.view.shared.theme.AppTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme {
+    AppTheme {
         val navController = rememberNavController()
 
         NavHost(

@@ -1,6 +1,8 @@
 package m.adrien.kmpholiday.view.holidays
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
@@ -23,7 +25,9 @@ import m.adrien.kmpholiday.view.holidays.value.HolidaysNavigationEvent
 import m.adrien.kmpholiday.view.shared.ErrorPage
 import m.adrien.kmpholiday.view.shared.LoadingPage
 import m.adrien.kmpholiday.view.shared.scene.OnWood
+import m.adrien.kmpholiday.view.shared.scene.WoodNightSurfaceWithKnots
 import m.adrien.kmpholiday.view.shared.scene.WoodSurfaceWithKnots
+import m.adrien.kmpholiday.view.shared.theme.HolidayPalette
 import m.adrien.kmpholiday.util.LightStatusBarIcons
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -74,7 +78,7 @@ fun HolidaysPage(
     modifier: Modifier = Modifier,
 ) {
     LightStatusBarIcons()
-    WoodSurfaceWithKnots(modifier = modifier) {
+    val content: @Composable BoxScope.() -> Unit = {
         Box(
             modifier = Modifier
                 .safeContentPadding()
@@ -107,6 +111,11 @@ fun HolidaysPage(
                 )
             }
         }
+    }
+    if (isSystemInDarkTheme()) {
+        WoodNightSurfaceWithKnots(modifier = modifier, content = content)
+    } else {
+        WoodSurfaceWithKnots(modifier = modifier, content = content)
     }
 }
 

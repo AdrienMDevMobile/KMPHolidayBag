@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +26,9 @@ import androidx.compose.ui.unit.sp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.view_details_content_description
 import m.adrien.kmpholiday.view.shared.scene.WoodSurfaceWithKnots
+import m.adrien.kmpholiday.view.shared.theme.HolidayPalette
+import m.adrien.kmpholiday.view.shared.theme.borderBrush
+import m.adrien.kmpholiday.view.shared.theme.colors
 import org.jetbrains.compose.resources.stringResource
 
 private val PostcardShape = RoundedCornerShape(24.dp)
@@ -44,7 +46,7 @@ fun HolidayBagReminderButton(
             .fillMaxWidth()
             .height(96.dp)
             .clip(PostcardShape)
-            .border(5.dp, Brush.linearGradient(listOf(palette.light, palette.main)), PostcardShape)
+            .border(5.dp, palette.theme.colors().borderBrush, PostcardShape)
             .clickable { onClick(uiState.id) }
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
