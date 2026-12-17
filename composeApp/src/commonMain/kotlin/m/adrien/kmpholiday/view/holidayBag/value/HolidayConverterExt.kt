@@ -1,6 +1,8 @@
 package m.adrien.kmpholiday.view.holidayBag.value
 
 import m.adrien.kmpholiday.domain.HolidayBagReminder
+import m.adrien.kmpholiday.view.holidays.toPalette
+import m.adrien.kmpholiday.view.shared.scene.toScene
 
 fun HolidayBagReminder.toUiState(isEditingOn: Boolean): HolidayBagReminderUiState {
     val items = if (isEditingOn) {
@@ -33,7 +35,9 @@ fun HolidayBagReminder.toUiState(isEditingOn: Boolean): HolidayBagReminderUiStat
         durationDay = this.duration,
         items = items,
         isEditingOn = isEditingOn,
-        isComplete = this.items.isNotEmpty() && this.items.all { it.checked }
+        isComplete = this.items.isNotEmpty() && this.items.all { it.checked },
+        palette = category.toPalette(),
+        scene = category.toScene(),
     )
 }
 

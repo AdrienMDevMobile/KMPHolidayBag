@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,8 +28,11 @@ import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagNavigationEvent
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
+import m.adrien.kmpholiday.view.holidays.HolidayPalette
 import m.adrien.kmpholiday.view.shared.ErrorPage
 import m.adrien.kmpholiday.view.shared.LoadingPage
+import m.adrien.kmpholiday.view.shared.scene.CategoryScene
+import m.adrien.kmpholiday.view.shared.scene.HolidayScene
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -117,55 +122,75 @@ fun HolidayBagReminderPage(
     onReinitializeDurationChange: (String) -> Unit,
     onBackPressed: () -> Unit,
 ) {
+    // Insets are applied per state so the trip scene can draw behind the system bars.
     Surface(
-        modifier = modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+        modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
         when (uiState) {
             HolidayBagReminderUiState.Loading -> {
-                LoadingPage(modifier = Modifier)
+                LoadingPage(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
             }
 
             is HolidayBagReminderUiState.Value -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    HolidayHeader(
-                        name = uiState.name,
-                        durationDay = uiState.durationDay,
-                        isEditing = uiState.isEditingOn,
-                        onEditModeToggle = onEditModeToggle,
-                        onDurationChange = onDurationChange,
-                        onReinitialize = onReinitialize,
-                        onBackPressed = onBackPressed,
-                    )
+                val base = MaterialTheme.colorScheme
+                val palette = uiState.palette
+                CategoryScene(uiState.scene, palette, Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Header sits directly on the scene: title, texts and icons use the scene's text color.
+                        MaterialTheme(colorScheme = base.copy(primary = palette.onScene, onSurface = palette.onScene)) {
+                            CompositionLocalProvider(LocalContentColor provides palette.onScene) {
+                                HolidayHeader(
+                                    name = uiState.name,
+                                    durationDay = uiState.durationDay,
+                                    isEditing = uiState.isEditingOn,
+                                    onEditModeToggle = onEditModeToggle,
+                                    onDurationChange = onDurationChange,
+                                    onReinitialize = onReinitialize,
+                                    onBackPressed = onBackPressed,
+                                )
 
-                    if (uiState.isComplete) {
-                        BagCompleteHeader(onReset = onReinitialize)
+                                if (uiState.isComplete) {
+                                    BagCompleteHeader(onReset = onReinitialize)
+                                }
+                            }
+                        }
+
+                        val listAlpha by animateFloatAsState(targetValue = if (uiState.isComplete) 0.5f else 1f)
+
+                        // M3 Card's default container is surfaceContainerHighest; checkboxes and steppers use primary.
+                        MaterialTheme(
+                            colorScheme = base.copy(
+                                surfaceContainerHighest = palette.light.copy(alpha = 0.9f),
+                                primary = palette.main,
+                            )
+                        ) {
+                            ItemsInBagList(
+                                modifier = Modifier.alpha(listAlpha),
+                                items = uiState.items,
+                                isEditingOn = uiState.isEditingOn,
+                                onItemCheckedChange = onItemCheckedChange,
+                                onItemQuantityChange = onItemQuantityChange,
+                                onItemDurationIndependantChange = onItemDurationIndependantChange,
+                                onItemDelete = onItemDelete,
+                                onFixedQtyInfoClick = onFixedQtyInfoClick
+                            )
+                        }
                     }
-
-                    val listAlpha by animateFloatAsState(targetValue = if (uiState.isComplete) 0.5f else 1f)
-
-                    ItemsInBagList(
-                        modifier = Modifier.alpha(listAlpha),
-                        items = uiState.items,
-                        isEditingOn = uiState.isEditingOn,
-                        onItemCheckedChange = onItemCheckedChange,
-                        onItemQuantityChange = onItemQuantityChange,
-                        onItemDurationIndependantChange = onItemDurationIndependantChange,
-                        onItemDelete = onItemDelete,
-                        onFixedQtyInfoClick = onFixedQtyInfoClick
-                    )
                 }
             }
 
             is HolidayBagReminderUiState.Error -> {
-                ErrorPage(modifier = Modifier, errorMessage = uiState.message)
+                ErrorPage(
+                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+                    errorMessage = uiState.message
+                )
             }
         }
 
@@ -214,7 +239,9 @@ fun HolidayBagReminderScreenPreview() {
                         quantity = 3
                     )
                 ),
-                isEditingOn = false
+                isEditingOn = false,
+                palette = HolidayPalette.Beach,
+                scene = HolidayScene.Beach,
             ),
             onEditModeToggle = { },
             onItemCheckedChange = { string: String, bool: Boolean -> },
@@ -258,7 +285,9 @@ fun HolidayBagReminderScreenCompletePreview() {
                     )
                 ),
                 isEditingOn = false,
-                isComplete = true
+                isComplete = true,
+                palette = HolidayPalette.Other,
+                scene = HolidayScene.Wood,
             ),
             onEditModeToggle = { },
             onItemCheckedChange = { string: String, bool: Boolean -> },
@@ -282,7 +311,9 @@ fun HolidayBagReminderScreenEmptyPreview() {
                 name = "Winter Getaway",
                 durationDay = 7,
                 items = emptyList(),
-                isEditingOn = false
+                isEditingOn = false,
+                palette = HolidayPalette.Ski,
+                scene = HolidayScene.Ski,
             ),
             onEditModeToggle = { },
             onItemCheckedChange = { string: String, bool: Boolean -> },
@@ -357,7 +388,9 @@ fun HolidayBagReminderScreenEditingPreview() {
                         isDurationIndependant = false
                     )
                 ),
-                isEditingOn = true
+                isEditingOn = true,
+                palette = HolidayPalette.Dance,
+                scene = HolidayScene.Dance,
             ),
             onEditModeToggle = { },
             onItemCheckedChange = { string: String, bool: Boolean -> },

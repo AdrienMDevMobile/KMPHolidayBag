@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.view_details_content_description
-import m.adrien.kmpholiday.view.shared.WoodSurfaceWithKnots
+import m.adrien.kmpholiday.view.shared.scene.WoodSurfaceWithKnots
 import org.jetbrains.compose.resources.stringResource
 
 private val PostcardShape = RoundedCornerShape(24.dp)

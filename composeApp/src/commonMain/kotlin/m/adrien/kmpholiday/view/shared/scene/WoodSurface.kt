@@ -1,4 +1,4 @@
-package m.adrien.kmpholiday.view.shared
+package m.adrien.kmpholiday.view.shared.scene
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope

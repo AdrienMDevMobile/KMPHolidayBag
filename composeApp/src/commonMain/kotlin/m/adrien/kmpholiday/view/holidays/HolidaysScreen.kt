@@ -22,8 +22,8 @@ import kmpholiday.composeapp.generated.resources.settings_button_content_descrip
 import m.adrien.kmpholiday.view.holidays.value.HolidaysNavigationEvent
 import m.adrien.kmpholiday.view.shared.ErrorPage
 import m.adrien.kmpholiday.view.shared.LoadingPage
-import m.adrien.kmpholiday.view.shared.OnWood
-import m.adrien.kmpholiday.view.shared.WoodSurfaceWithKnots
+import m.adrien.kmpholiday.view.shared.scene.OnWood
+import m.adrien.kmpholiday.view.shared.scene.WoodSurfaceWithKnots
 import m.adrien.kmpholiday.util.LightStatusBarIcons
 import org.koin.compose.viewmodel.koinViewModel
 

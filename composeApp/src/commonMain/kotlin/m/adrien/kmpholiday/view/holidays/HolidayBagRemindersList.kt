@@ -17,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.holidays_title
-import m.adrien.kmpholiday.view.shared.OnWood
+import m.adrien.kmpholiday.view.shared.scene.OnWood
 
 @Composable
 fun HolidaysReminderPageLoaded(
