@@ -26,6 +26,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +37,8 @@ import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.back_button_content_description
 import kmpholiday.composeapp.generated.resources.settings_keep_screen_on_description
 import kmpholiday.composeapp.generated.resources.settings_keep_screen_on_title
+import kmpholiday.composeapp.generated.resources.keep_screen_on_off_state
+import kmpholiday.composeapp.generated.resources.keep_screen_on_on_state
 import kmpholiday.composeapp.generated.resources.settings_title
 import m.adrien.kmpholiday.util.isJvm
 import m.adrien.kmpholiday.view.settings.value.SettingsNavigationEvent
@@ -134,9 +138,13 @@ fun SettingsPage(
                             )
                     )
 
+                    val keepScreenOnState = stringResource(
+                        if (uiState.keepScreenOn) Res.string.keep_screen_on_on_state else Res.string.keep_screen_on_off_state
+                    )
                     Switch(
                         checked = uiState.keepScreenOn,
-                        onCheckedChange = { onKeepScreenOnToggle() }
+                        onCheckedChange = { onKeepScreenOnToggle() },
+                        modifier = Modifier.semantics { stateDescription = keepScreenOnState }
                     )
                 }
             }

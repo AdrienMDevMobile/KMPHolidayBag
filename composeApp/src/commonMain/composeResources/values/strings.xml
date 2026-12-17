@@ -32,6 +32,15 @@
     <string name="fixed_qty_explanation_text">When Fixed Qty is on, this item\'s quantity stays the same no matter how long the trip is. When it\'s off, the quantity is multiplied by the trip duration.</string>
     <string name="ok_button">OK</string>
 
+    <!-- TalkBack state descriptions, announced when the control's state changes -->
+    <string name="item_packed_state">Packed</string>
+    <string name="item_not_packed_state">Not packed</string>
+    <string name="fixed_qty_on_state">Fixed quantity</string>
+    <string name="fixed_qty_off_state">Quantity scales with trip duration</string>
+    <string name="quantity_state">Quantity: %1$d</string>
+    <string name="keep_screen_on_on_state">Screen stays on</string>
+    <string name="keep_screen_on_off_state">Screen can turn off</string>
+
     <!-- Error Messages -->
     <string name="error_failed_to_load_holiday_data">Failed to load holiday data</string>
     <string name="error_duration_invalid_number">Please enter a valid number</string>

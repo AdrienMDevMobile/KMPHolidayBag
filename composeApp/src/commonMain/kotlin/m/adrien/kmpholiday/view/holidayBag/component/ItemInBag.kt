@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
@@ -31,7 +33,12 @@ import androidx.compose.ui.unit.dp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.decrease_quantity_content_description
 import kmpholiday.composeapp.generated.resources.delete_item_content_description
+import kmpholiday.composeapp.generated.resources.fixed_qty_off_state
+import kmpholiday.composeapp.generated.resources.fixed_qty_on_state
 import kmpholiday.composeapp.generated.resources.increase_quantity_content_description
+import kmpholiday.composeapp.generated.resources.item_not_packed_state
+import kmpholiday.composeapp.generated.resources.item_packed_state
+import kmpholiday.composeapp.generated.resources.quantity_state
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 
 // Shared with ItemsInBagListHeader so the column titles line up with each row's controls.
@@ -105,6 +112,11 @@ private fun ItemInBagEditOptions(
     onDelete: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    // Announced by TalkBack on the focused stepper button when the quantity changes.
+    val quantityState = stringResource(Res.string.quantity_state, item.quantity)
+    val fixedQtyState = stringResource(
+        if (item.isDurationIndependant) Res.string.fixed_qty_on_state else Res.string.fixed_qty_off_state
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -120,6 +132,7 @@ private fun ItemInBagEditOptions(
                 contentDescription = stringResource(Res.string.decrease_quantity_content_description),
                 modifier = Modifier
                     .size(STEPPER_ICON_SIZE)
+                    .semantics { stateDescription = quantityState }
                     .clickable { onQuantityChange((item.quantity - 1).coerceAtLeast(0)) }
             )
             Text(
@@ -133,6 +146,7 @@ private fun ItemInBagEditOptions(
                 contentDescription = stringResource(Res.string.increase_quantity_content_description),
                 modifier = Modifier
                     .size(STEPPER_ICON_SIZE)
+                    .semantics { stateDescription = quantityState }
                     .clickable { onQuantityChange(item.quantity + 1) }
             )
         }
@@ -143,6 +157,7 @@ private fun ItemInBagEditOptions(
             Switch(
                 checked = item.isDurationIndependant,
                 onCheckedChange = onDurationIndependantChange,
+                modifier = Modifier.semantics { stateDescription = fixedQtyState },
             )
         }
         Box(
@@ -183,9 +198,14 @@ private fun ItemInBagCheckOptions(
             modifier = Modifier.width(CHECKBOX_COLUMN_WIDTH),
             contentAlignment = Alignment.Center
         ) {
+            val checked = checkedOverride ?: item.checked
+            val packedState = stringResource(
+                if (checked) Res.string.item_packed_state else Res.string.item_not_packed_state
+            )
             Checkbox(
-                checked = checkedOverride ?: item.checked,
-                onCheckedChange = { checked -> onCheckedChange(checked) },
+                checked = checked,
+                onCheckedChange = { onCheckedChange(it) },
+                modifier = Modifier.semantics { stateDescription = packedState },
             )
         }
     }
