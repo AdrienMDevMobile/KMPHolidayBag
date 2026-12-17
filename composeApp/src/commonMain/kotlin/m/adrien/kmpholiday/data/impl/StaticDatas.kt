@@ -2,6 +2,7 @@ package m.adrien.kmpholiday.data.impl
 
 import m.adrien.kmpholiday.data.HolidayReminderFrameworkData
 import m.adrien.kmpholiday.data.ItemInBagData
+import m.adrien.kmpholiday.domain.HolidayCategory
 import m.adrien.kmpholiday.view.holidayBag.component.ItemInBag
 
 internal object StaticDatas {
@@ -9,6 +10,7 @@ internal object StaticDatas {
         HolidayReminderFrameworkData(
             name = "Plage",
             id = "1",
+            category = HolidayCategory.Beach,
             items = listOf(
                 ItemInBagData(
                     name = "Crême solaire",
@@ -85,6 +87,7 @@ internal object StaticDatas {
         HolidayReminderFrameworkData(
             name = "Week end Danse",
             id = "2",
+            category = HolidayCategory.Dance,
             items = listOf(
                 ItemInBagData(
                     name = "Chaussure danse",
@@ -146,6 +149,7 @@ internal object StaticDatas {
         HolidayReminderFrameworkData(
             name = "Ski",
             id = "3",
+            category = HolidayCategory.Ski,
             items = listOf(
                 ItemInBagData(
                     name = "Lunettes de ski",

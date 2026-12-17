@@ -17,6 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.holidays_title
+import m.adrien.kmpholiday.view.shared.OnWood
 
 @Composable
 fun HolidaysReminderPageLoaded(
@@ -33,7 +34,7 @@ fun HolidaysReminderPageLoaded(
             Text(
                 text = stringResource(Res.string.holidays_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = OnWood,
                 modifier = Modifier
                     .padding(top = 16.dp, bottom = 24.dp)
             )
@@ -51,10 +52,7 @@ fun HolidayBagRemindersList(
 ) {
     list.forEach { holiday ->
         HolidayBagReminderButton(
-            uiState = HolidayBagReminderPreviewUiState(
-                name = holiday.name,
-                id = holiday.id
-            ),
+            uiState = holiday,
             onClick = goToHoliday,
         )
         Spacer(modifier = Modifier.height(10.dp))

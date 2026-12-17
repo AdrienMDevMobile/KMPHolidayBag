@@ -1,6 +1,5 @@
 package m.adrien.kmpholiday.view.holidays
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -9,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,6 +22,9 @@ import kmpholiday.composeapp.generated.resources.settings_button_content_descrip
 import m.adrien.kmpholiday.view.holidays.value.HolidaysNavigationEvent
 import m.adrien.kmpholiday.view.shared.ErrorPage
 import m.adrien.kmpholiday.view.shared.LoadingPage
+import m.adrien.kmpholiday.view.shared.OnWood
+import m.adrien.kmpholiday.view.shared.WoodSurfaceWithKnots
+import m.adrien.kmpholiday.util.LightStatusBarIcons
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -72,11 +73,8 @@ fun HolidaysPage(
     onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier.background(
-            MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
+    LightStatusBarIcons()
+    WoodSurfaceWithKnots(modifier = modifier) {
         Box(
             modifier = Modifier
                 .safeContentPadding()
@@ -104,7 +102,8 @@ fun HolidaysPage(
             ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
-                    contentDescription = stringResource(Res.string.settings_button_content_description)
+                    contentDescription = stringResource(Res.string.settings_button_content_description),
+                    tint = OnWood,
                 )
             }
         }
@@ -115,9 +114,9 @@ fun HolidaysPage(
 @Composable
 fun HolidaysPageSuccessPreview() {
     val sampleReminders = listOf(
-        HolidayBagReminderPreviewUiState("Summer Vacation", "summer_2024"),
-        HolidayBagReminderPreviewUiState("Winter Break", "winter_2024"),
-        HolidayBagReminderPreviewUiState("Spring Trip", "spring_2025")
+        HolidayBagReminderPreviewUiState("Plage", "1", HolidayPalette.Beach),
+        HolidayBagReminderPreviewUiState("Week end Danse", "2", HolidayPalette.Dance),
+        HolidayBagReminderPreviewUiState("Ski", "3", HolidayPalette.Ski)
     )
     HolidaysPage(
         uiState = HolidayBagRemindersUiState.Success(sampleReminders),

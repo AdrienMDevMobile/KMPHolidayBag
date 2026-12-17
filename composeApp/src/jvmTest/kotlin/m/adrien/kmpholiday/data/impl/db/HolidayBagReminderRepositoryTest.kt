@@ -133,4 +133,17 @@ class HolidayBagReminderRepositoryTest {
 
         assertEquals(StaticDatas.listOfHolidayBagReminder.map { it.id }.toSet(), previews.map { it.id }.toSet())
     }
+
+    @Test
+    fun category_is_persisted_and_read_back_in_previews_and_details() = runTest {
+        val dao = newInMemoryDb().holidayBagReminderDao()
+        val seeder = HolidayBagReminderDatabaseSeeder(dao)
+        val previews = HolidayBagReminderPreviewsRepositoryImpl(dao, seeder).get().first()
+        val repository = HolidayBagReminderRepositoryImpl(dao, seeder)
+
+        StaticDatas.listOfHolidayBagReminder.forEach { template ->
+            assertEquals(template.category, previews.first { it.id == template.id }.category)
+            assertEquals(template.category, repository.get(template.id).first().category)
+        }
+    }
 }

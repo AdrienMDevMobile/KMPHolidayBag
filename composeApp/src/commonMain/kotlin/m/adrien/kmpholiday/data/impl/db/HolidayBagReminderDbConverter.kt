@@ -9,7 +9,7 @@ import m.adrien.kmpholiday.domain.ItemInBag
 import m.adrien.kmpholiday.domain.ItemInBagId
 
 fun HolidayReminderFrameworkData.toEntity(): HolidayBagReminderEntity =
-    HolidayBagReminderEntity(id = id, name = name, duration = duration)
+    HolidayBagReminderEntity(id = id, name = name, duration = duration, category = category)
 
 fun ItemInBagData.toEntity(holidayId: HolidayBagReminderId, itemId: ItemInBagId): ItemInBagEntity =
     ItemInBagEntity(
@@ -26,6 +26,7 @@ fun HolidayBagReminderWithItems.toDomain(): HolidayBagReminder =
         name = holiday.name,
         duration = holiday.duration,
         items = items.map { it.toDomain() },
+        category = holiday.category,
     )
 
 fun ItemInBagEntity.toDomain(): ItemInBag =
@@ -38,4 +39,4 @@ fun ItemInBagEntity.toDomain(): ItemInBag =
     )
 
 fun HolidayBagReminderEntity.toPreview(): HolidayBagReminderPreview =
-    HolidayBagReminderPreview(id = id, name = name)
+    HolidayBagReminderPreview(id = id, name = name, category = category)
