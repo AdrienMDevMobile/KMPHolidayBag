@@ -21,7 +21,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun BagCompleteHeader(
-    onReset: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -34,12 +33,6 @@ fun BagCompleteHeader(
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary
         )
-        IconButton(onClick = onReset) {
-            Icon(
-                imageVector = Icons.Filled.Replay,
-                contentDescription = stringResource(Res.string.reinitialize_holiday_content_description)
-            )
-        }
     }
 }
 
@@ -47,6 +40,6 @@ fun BagCompleteHeader(
 @Composable
 fun BagCompleteHeaderPreview() {
     MaterialTheme {
-        BagCompleteHeader(onReset = { })
+        BagCompleteHeader()
     }
 }

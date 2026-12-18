@@ -1,7 +1,5 @@
 package m.adrien.kmpholiday.view.holidayBag.component
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,8 +25,6 @@ import kmpholiday.composeapp.generated.resources.fixed_qty_info_content_descript
 import kmpholiday.composeapp.generated.resources.items_list_empty
 import kmpholiday.composeapp.generated.resources.quantity_column_title
 import org.jetbrains.compose.resources.stringResource
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 
 // LazyColumn key for a row. Deliberately includes the checked state for CheckMode items, not just
@@ -46,16 +42,7 @@ private fun itemKey(item: ItemInBagUiState): String = when (item) {
     is ItemInBagUiState.EditMode -> item.id
 }
 
-private const val VANISH_ANIMATION_DURATION_MS = 300
 private const val VANISH_SLIDE_FACTOR = 1.5f
-
-// A check toggle that is animating out (or waiting for the repository to reflect it).
-private class PendingCheck(val target: Boolean) {
-    val progress = Animatable(0f)
-    var job: Job? = null
-    // Set when the user re-toggles the same item mid-animation: the change is abandoned, not committed.
-    var revoked = false
-}
 
 @Composable
 fun ItemsInBagList(
@@ -88,31 +75,6 @@ fun ItemsInBagList(
                 (current is ItemInBagUiState.CheckMode && current.checked == check.target)
         }.keys
         settled.forEach { pending.remove(it) }
-    }
-
-    fun onCheckToggled(id: String, checked: Boolean) {
-        val existing = pending[id]
-        if (existing != null) {
-            // Already committed and waiting for the repository: the row is invisible, ignore taps.
-            if (existing.job?.isActive != true) return
-            // Re-toggle mid-animation: the user went back to the original state, so nothing to write.
-            existing.revoked = true
-            existing.job?.cancel()
-            pending.remove(id)
-            return
-        }
-        val check = PendingCheck(checked)
-        pending[id] = check
-        check.job = scope.launch {
-            try {
-                check.progress.animateTo(1f, animationSpec = tween(VANISH_ANIMATION_DURATION_MS))
-            } finally {
-                // In a finally so leaving the screen mid-animation still persists the user's tap.
-                if (!check.revoked && latestItems.any { it.id == id }) {
-                    latestOnItemCheckedChange(id, checked)
-                }
-            }
-        }
     }
 
     Card(
@@ -148,7 +110,14 @@ fun ItemsInBagList(
                             onCheckedChange = { checked ->
                                 // Trigger the vanish animation instead of committing immediately;
                                 // onCheckToggled commits the real change once it finishes.
-                                onCheckToggled(item.id, checked)
+                                onCheckToggled(
+                                    pending = pending,
+                                    scope = scope,
+                                    id = item.id,
+                                    checked = checked,
+                                    latestItems = { latestItems },
+                                    onCommit = { id, c -> latestOnItemCheckedChange(id, c) }
+                                )
                             },
                             onQuantityChange = { quantity ->
                                 onItemQuantityChange(
@@ -172,69 +141,6 @@ fun ItemsInBagList(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ItemsInBagListHeader(
-    isEditingOn: Boolean,
-    onFixedQtyInfoClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Spacer(modifier = Modifier.weight(1f))
-
-        if (isEditingOn) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = stringResource(Res.string.quantity_column_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(QUANTITY_STEPPER_COLUMN_WIDTH)
-                )
-                Row(
-                    modifier = Modifier.width(FIXED_QTY_COLUMN_WIDTH),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = stringResource(Res.string.fixed_qty_column_title),
-                        style = MaterialTheme.typography.labelMedium,
-                        textAlign = TextAlign.Center
-                    )
-                    IconButton(
-                        onClick = onFixedQtyInfoClick,
-                        modifier = Modifier.size(20.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.HelpOutline,
-                            contentDescription = stringResource(Res.string.fixed_qty_info_content_description),
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(DELETE_COLUMN_WIDTH))
-            }
-        } else {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = stringResource(Res.string.quantity_column_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(QUANTITY_COLUMN_WIDTH)
-                )
-                Spacer(modifier = Modifier.width(CHECKBOX_COLUMN_WIDTH))
             }
         }
     }

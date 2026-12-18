@@ -24,8 +24,8 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val WoodLight = Color(0xFF65503E)
-private val WoodDark = Color(0xFF5B4634)
+private val WoodLight = Color(0xFF836E5C)
+private val WoodDark = Color(0xFF65503E)
 private val GrainLight = Color(0xFF9A7856)
 
 /** Cream for text and icons drawn on the wood. */

@@ -18,7 +18,7 @@ import m.adrien.kmpholiday.view.shared.theme.day
 
 private val SkyTop = HolidayTheme.Ski.day.panel
 private val Slope = HolidayTheme.Ski.day.accent
-private val MoonlitSnow = Color(0xFF9FB4D9)
+private val MoonlitSnow = Color(0xFF8196BB)
 
 // Center x and top of the hill as fractions of the size, radius as a fraction of the height.
 private class Hill(val x: Float, val top: Float, val radius: Float, val color: Color)

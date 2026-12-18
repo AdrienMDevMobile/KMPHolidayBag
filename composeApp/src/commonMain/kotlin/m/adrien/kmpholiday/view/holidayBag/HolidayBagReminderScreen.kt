@@ -20,7 +20,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
+import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_TYPE_NORMAL
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import m.adrien.kmpholiday.util.KeepScreenOn
 import m.adrien.kmpholiday.view.holidayBag.component.BagCompleteHeader
@@ -148,7 +151,11 @@ fun HolidayBagReminderPage(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         // Header sits directly on the scene: title, texts and icons use the scene's text color.
-                        MaterialTheme(colorScheme = base.copy(primary = colors.onScene, onSurface = colors.onScene)) {
+                        MaterialTheme(
+                            colorScheme = base.copy(
+                                primary = colors.onScene,
+                                onSurface = colors.onScene)
+                        ) {
                             CompositionLocalProvider(LocalContentColor provides colors.onScene) {
                                 HolidayHeader(
                                     name = uiState.name,
@@ -161,7 +168,7 @@ fun HolidayBagReminderPage(
                                 )
 
                                 if (uiState.isComplete) {
-                                    BagCompleteHeader(onReset = onReinitialize)
+                                    BagCompleteHeader()
                                 }
                             }
                         }
@@ -172,7 +179,7 @@ fun HolidayBagReminderPage(
                         // onSurface); checkboxes and steppers use primary / onPrimary.
                         MaterialTheme(
                             colorScheme = base.copy(
-                                surfaceContainerHighest = colors.panel.copy(alpha = 0.9f),
+                                surfaceContainerHighest = colors.panel,
                                 onSurface = colors.onPanel,
                                 primary = colors.accent,
                                 onPrimary = colors.onAccent,
@@ -219,8 +226,8 @@ fun HolidayBagReminderPage(
 
 @Preview(showBackground = true)
 @Composable
-fun HolidayBagReminderScreenNightPreview() {
-    MaterialTheme(colorScheme = darkColorScheme()) {
+fun HolidayBagReminderBeachPreview() {
+    MaterialTheme {
         HolidayBagReminderPage(
             uiState = HolidayBagReminderUiState.Value(
                 name = "Summer Vacation",
@@ -233,52 +240,6 @@ fun HolidayBagReminderScreenNightPreview() {
             ),
             onEditModeToggle = { },
             onItemCheckedChange = { _, _ -> },
-            onDurationChange = { },
-            onReinitialize = { },
-            initializeBagDialogUiState = null,
-            onValidateReinitialize = { },
-            onCancelReinitialize = { },
-            onReinitializeDurationChange = { },
-            onBackPressed = { },
-            night = true,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun HolidayBagReminderScreenPreview() {
-    MaterialTheme {
-        // Simplified preview - in a real app you would use a proper mock/view model
-        HolidayBagReminderPage(
-            uiState = HolidayBagReminderUiState.Value(
-                name = "Summer Vacation",
-                durationDay = 14,
-                items = listOf(
-                    ItemInBagUiState.CheckMode(
-                        id = "swimsuit",
-                        name = "Swimsuit",
-                        checked = true,
-                        quantity = 2
-                    ),
-                    ItemInBagUiState.CheckMode(
-                        id = "sunglasses",
-                        name = "Sunglasses",
-                        checked = false,
-                        quantity = 1
-                    ),
-                    ItemInBagUiState.CheckMode(
-                        id = "beach_towel",
-                        name = "Beach Towel",
-                        checked = true,
-                        quantity = 3
-                    )
-                ),
-                isEditingOn = false,
-                palette = HolidayPalette.Beach,
-            ),
-            onEditModeToggle = { },
-            onItemCheckedChange = { string: String, bool: Boolean -> },
             onDurationChange = { },
             onReinitialize = { },
             initializeBagDialogUiState = null,
