@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import m.adrien.kmpholiday.domain.HolidayBagReminder
 import m.adrien.kmpholiday.domain.ItemInBag
+import m.adrien.kmpholiday.util.AppPlatform
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 import kotlin.test.AfterTest
@@ -49,10 +50,11 @@ class HolidayBagReminderViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun newViewModel() = HolidayBagReminderViewModel(
+    private fun newViewModel(platform: AppPlatform = AppPlatform.ANDROID) = HolidayBagReminderViewModel(
         holidayRepository = repository,
         settingsRepository = FakeSettingsRepository(),
         savedStateHandle = SavedStateHandle(mapOf("holidayId" to HOLIDAY_ID)),
+        platform = platform,
     )
 
     private fun TestScope.collectUiState(viewModel: HolidayBagReminderViewModel) {
@@ -84,6 +86,18 @@ class HolidayBagReminderViewModelTest {
 
         val value = assertIs<HolidayBagReminderUiState.Value>(viewModel.uiState.value)
         assertEquals(listOf("socks", "swimsuit"), value.items.map { it.id })
+    }
+
+    @Test
+    fun list_can_cover_header_on_every_platform_but_desktop() = runTest(dispatcher) {
+        AppPlatform.entries.forEach { platform ->
+            val viewModel = newViewModel(platform)
+            collectUiState(viewModel)
+            advanceUntilIdle()
+
+            val value = assertIs<HolidayBagReminderUiState.Value>(viewModel.uiState.value)
+            assertEquals(platform != AppPlatform.DESKTOP, value.canListCoverHeader, "$platform")
+        }
     }
 
     @Test

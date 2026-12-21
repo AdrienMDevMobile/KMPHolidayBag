@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package m.adrien.kmpholiday
 
 import androidx.compose.ui.window.ComposeUIViewController

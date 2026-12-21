@@ -22,7 +22,15 @@ sealed class HolidayBagReminderUiState {
         val isEditingOn: Boolean = false,
         val isComplete: Boolean = false,
         val palette: HolidayPalette = HolidayPalette.Other,
-    ) : HolidayBagReminderUiState()
+        // False on desktop, which has no system back: a covered header would hide the only back button.
+        val canListCoverHeader: Boolean = false,
+    ) : HolidayBagReminderUiState() {
+        // Wide layout columns, in the order of [items]. Empty in edit mode (no checked state there).
+        val unpackedItems: List<ItemInBagUiState.CheckMode> =
+            items.filterIsInstance<ItemInBagUiState.CheckMode>().filterNot { it.checked }
+        val packedItems: List<ItemInBagUiState.CheckMode> =
+            items.filterIsInstance<ItemInBagUiState.CheckMode>().filter { it.checked }
+    }
 
     data class Error(val message: String) : HolidayBagReminderUiState()
 }

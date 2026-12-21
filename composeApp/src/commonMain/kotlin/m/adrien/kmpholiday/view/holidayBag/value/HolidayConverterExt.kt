@@ -3,7 +3,10 @@ package m.adrien.kmpholiday.view.holidayBag.value
 import m.adrien.kmpholiday.domain.HolidayBagReminder
 import m.adrien.kmpholiday.view.shared.theme.toPalette
 
-fun HolidayBagReminder.toUiState(isEditingOn: Boolean): HolidayBagReminderUiState {
+fun HolidayBagReminder.toUiState(
+    isEditingOn: Boolean,
+    canListCoverHeader: Boolean = false,
+): HolidayBagReminderUiState {
     val items = if (isEditingOn) {
         this.items.map { item ->
             ItemInBagUiState.EditMode(
@@ -36,6 +39,7 @@ fun HolidayBagReminder.toUiState(isEditingOn: Boolean): HolidayBagReminderUiStat
         isEditingOn = isEditingOn,
         isComplete = this.items.isNotEmpty() && this.items.all { it.checked },
         palette = category.toPalette(),
+        canListCoverHeader = canListCoverHeader,
     )
 }
 

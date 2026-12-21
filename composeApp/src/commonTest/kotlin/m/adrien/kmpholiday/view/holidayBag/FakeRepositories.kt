@@ -11,6 +11,7 @@ import m.adrien.kmpholiday.domain.ItemInBagId
 import m.adrien.kmpholiday.domain.Settings
 import m.adrien.kmpholiday.domain.repository.HolidayBagReminderRepository
 import m.adrien.kmpholiday.domain.repository.SettingsRepository
+import kotlin.time.Duration.Companion.milliseconds
 
 class FakeHolidayBagReminderRepository(initial: HolidayBagReminder) : HolidayBagReminderRepository {
     val state = MutableStateFlow(initial)
@@ -29,7 +30,7 @@ class FakeHolidayBagReminderRepository(initial: HolidayBagReminder) : HolidayBag
         itemId: ItemInBagId,
         checked: Boolean
     ): Boolean {
-        delay(checkDelayMs(checked))
+        delay(checkDelayMs(checked).milliseconds)
         appliedChecks += itemId to checked
         updateItem(itemId) { it.copy(checked = checked) }
         return true

@@ -26,14 +26,19 @@ import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagNavigationEvent
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
 import m.adrien.kmpholiday.view.holidayBag.value.toUiState
+import m.adrien.kmpholiday.util.AppPlatform
 import org.jetbrains.compose.resources.StringResource
 
 class HolidayBagReminderViewModel(
     val holidayRepository: HolidayBagReminderRepository,
     settingsRepository: SettingsRepository,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val platform: AppPlatform,
 ) : ViewModel() {
     private val holidayId = savedStateHandle.get<String>("holidayId") ?: ""
+
+    // No system back on desktop: the header and its back button must stay visible.
+    private fun canListCoverHeader(): Boolean = platform != AppPlatform.DESKTOP
 
     private var isEditingOn: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -61,7 +66,7 @@ class HolidayBagReminderViewModel(
     // Combine the repository data with editing state only
     val uiState: StateFlow<HolidayBagReminderUiState> =
         holidayRepository.get(holidayId)
-            .combine(isEditingOn) { data, editingOn -> data.toUiState(editingOn) }
+            .combine(isEditingOn) { data, editingOn -> data.toUiState(editingOn, canListCoverHeader()) }
             .onStart { emit(HolidayBagReminderUiState.Loading) }
             .catch { emit(HolidayBagReminderUiState.Error(it.message ?: "Unknown error")) }
             .stateIn(
