@@ -53,7 +53,8 @@ fun ItemsInBagList(
     onItemDurationIndependantChange: (String, Boolean) -> Unit = { _, _ -> },
     onItemDelete: (String) -> Unit = {},
     onFixedQtyInfoClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    emptyText: String? = null, // null: "No items yet"
 ) {
     // Checking/unchecking an item resorts the list (see HolidayConverterExt.toUiState), which would
     // otherwise move the tapped row to its new position instantly. Instead we defer the actual commit
@@ -88,7 +89,7 @@ fun ItemsInBagList(
         ) {
             if (items.isEmpty()) {
                 Text(
-                    text = stringResource(Res.string.items_list_empty),
+                    text = emptyText ?: stringResource(Res.string.items_list_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(16.dp)

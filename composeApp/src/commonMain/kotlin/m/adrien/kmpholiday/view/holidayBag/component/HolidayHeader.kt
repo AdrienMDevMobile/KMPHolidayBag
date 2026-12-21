@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,9 +51,60 @@ fun HolidayHeader(
     onDurationChange: (String) -> Unit,
     onReinitialize: () -> Unit,
     onBackPressed: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Single row for short windows: back, name, duration and actions side by side.
+    compact: Boolean = false,
 ) {
     var durationText by remember(durationDay, isEditing) { mutableStateOf(durationDay.toString()) }
+
+    val durationControls: @Composable () -> Unit = {
+        if (isEditing) {
+            HolidayHeaderEditMode(
+                durationText = durationText,
+                onDurationTextChange = { newText ->
+                    durationText = newText
+                },
+                onSave = {
+                    onDurationChange(durationText)
+                    onEditModeToggle()
+                },
+                onCancel = {
+                    onEditModeToggle()
+                }
+            )
+        } else {
+            HolidayHeaderDisplayMode(
+                durationDay = durationDay,
+                onEditClick = { onEditModeToggle() },
+                onReinitialize = { onReinitialize() }
+            )
+        }
+    }
+
+    if (compact) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onBackPressed) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(Res.string.back_button_content_description)
+                )
+            }
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            durationControls()
+        }
+        return
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -81,28 +133,7 @@ fun HolidayHeader(
             Spacer(modifier = Modifier.weight(1f))
         }
         Spacer(modifier = Modifier.height(8.dp))
-
-        if (isEditing) {
-            HolidayHeaderEditMode(
-                durationText = durationText,
-                onDurationTextChange = { newText ->
-                    durationText = newText
-                },
-                onSave = {
-                    onDurationChange(durationText)
-                    onEditModeToggle()
-                },
-                onCancel = {
-                    onEditModeToggle()
-                }
-            )
-        } else {
-            HolidayHeaderDisplayMode(
-                durationDay = durationDay,
-                onEditClick = { onEditModeToggle() },
-                onReinitialize = { onReinitialize() }
-            )
-        }
+        durationControls()
     }
 }
 

@@ -11,8 +11,8 @@ import m.adrien.kmpholiday.domain.repository.HolidayBagReminderRepository
 import m.adrien.kmpholiday.view.holidayBag.HolidayBagReminderViewModel
 import m.adrien.kmpholiday.view.holidays.HolidaysViewModel
 import m.adrien.kmpholiday.view.settings.SettingsViewModel
-import org.koin.dsl.module
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
 
 val appModule = module {
     // Database

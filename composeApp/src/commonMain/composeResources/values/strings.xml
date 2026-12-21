@@ -14,6 +14,10 @@
 
     <!-- Holiday Bag Screen -->
     <string name="items_list_empty">No items yet</string>
+    <string name="to_pack_column_title">To pack (%1$d)</string>
+    <string name="packed_column_title">In the bag (%1$d)</string>
+    <string name="to_pack_column_empty">Everything is in the bag!</string>
+    <string name="packed_column_empty">Nothing in the bag yet</string>
     <string name="duration_label">Duration: %1$d days</string>
     <string name="quantity_column_title">Quantity</string>
     <string name="edit_duration_content_description">Edit duration</string>
