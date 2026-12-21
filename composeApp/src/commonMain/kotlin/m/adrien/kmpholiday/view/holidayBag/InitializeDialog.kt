@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,6 +27,7 @@ import kmpholiday.composeapp.generated.resources.error_duration_negative
 import kmpholiday.composeapp.generated.resources.new_duration_label
 import kmpholiday.composeapp.generated.resources.validate_button
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun InitializeDialog(
@@ -36,17 +36,16 @@ fun InitializeDialog(
     onValidate: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-
 ) {
     val focusRequester = remember { FocusRequester() }
-    
+
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
 
     Dialog(onDismissRequest = onCancel) {
         Surface(
-            modifier = Modifier
+            modifier = modifier
                 .padding(16.dp),
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
@@ -58,12 +57,12 @@ fun InitializeDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 OutlinedTextField(
-                    value = uiState.duration ?: "",
+                    value = uiState.duration,
                     onValueChange = onDurationChanged,
                     label = { Text(stringResource(Res.string.new_duration_label)) },
                     placeholder = {
                         //if (uiState.duration.isNullOrBlank()) {
-                            Text("${uiState.durationDefault}")
+                        Text("${uiState.durationDefault}")
                         //}
                     },
                     isError = uiState.error != null,

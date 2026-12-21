@@ -5,33 +5,29 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
-import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_TYPE_NORMAL
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import m.adrien.kmpholiday.util.KeepScreenOn
 import m.adrien.kmpholiday.view.holidayBag.component.BagCompleteHeader
-import m.adrien.kmpholiday.view.holidayBag.component.HolidayHeader
-import m.adrien.kmpholiday.view.holidayBag.component.ItemsInBagList
 import m.adrien.kmpholiday.view.holidayBag.component.CoverableHeaderLayout
+import m.adrien.kmpholiday.view.holidayBag.component.HolidayHeader
+import m.adrien.kmpholiday.view.holidayBag.component.ThemedItemsInBagList
 import m.adrien.kmpholiday.view.holidayBag.component.PackingColumns
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagNavigationEvent
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
@@ -56,7 +52,7 @@ fun HolidayBagReminderScreen(
     modifier: Modifier = Modifier,
     viewModel: HolidayBagReminderViewModel = koinViewModel(),
 
-) {
+    ) {
     val uiState by viewModel.uiState.collectAsState()
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
 
@@ -94,7 +90,12 @@ fun HolidayBagReminderScreen(
         initializeBagDialogUiState = initializeDialogUiState,
         onEditModeToggle = { viewModel.toggleEditMode() },
         onItemCheckedChange = { itemId, checked -> viewModel.toggleItemChecked(itemId, checked) },
-        onItemQuantityChange = { itemId, quantity -> viewModel.updateItemQuantity(itemId, quantity) },
+        onItemQuantityChange = { itemId, quantity ->
+            viewModel.updateItemQuantity(
+                itemId,
+                quantity
+            )
+        },
         onItemDurationIndependantChange = { itemId, durationIndependant ->
             viewModel.updateItemDurationIndependant(itemId, durationIndependant)
         },
@@ -166,30 +167,20 @@ fun HolidayBagReminderPage(
                         val wide = maxWidth >= WIDE_LAYOUT_MIN_WIDTH
                         val compactHeader = wide && maxHeight < COMPACT_HEADER_MAX_HEIGHT
 
-                        // M3 Card's default container is surfaceContainerHighest (its content color is then
-                        // onSurface); checkboxes and steppers use primary / onPrimary.
                         val itemsList: @Composable (List<ItemInBagUiState>, String?, Modifier) -> Unit =
                             { items, emptyText, listModifier ->
-                                MaterialTheme(
-                                    colorScheme = base.copy(
-                                        surfaceContainerHighest = colors.panel,
-                                        onSurface = colors.onPanel,
-                                        primary = colors.accent,
-                                        onPrimary = colors.onAccent,
-                                    )
-                                ) {
-                                    ItemsInBagList(
-                                        modifier = listModifier,
-                                        items = items,
-                                        isEditingOn = uiState.isEditingOn,
-                                        onItemCheckedChange = onItemCheckedChange,
-                                        onItemQuantityChange = onItemQuantityChange,
-                                        onItemDurationIndependantChange = onItemDurationIndependantChange,
-                                        onItemDelete = onItemDelete,
-                                        onFixedQtyInfoClick = onFixedQtyInfoClick,
-                                        emptyText = emptyText,
-                                    )
-                                }
+                                ThemedItemsInBagList(
+                                    items = items,
+                                    colors = colors,
+                                    isEditingOn = uiState.isEditingOn,
+                                    onItemCheckedChange = onItemCheckedChange,
+                                    onItemQuantityChange = onItemQuantityChange,
+                                    onItemDurationIndependantChange = onItemDurationIndependantChange,
+                                    onItemDelete = onItemDelete,
+                                    onFixedQtyInfoClick = onFixedQtyInfoClick,
+                                    modifier = listModifier,
+                                    emptyText = emptyText,
+                                )
                             }
 
                         CoverableHeaderLayout(
@@ -205,7 +196,8 @@ fun HolidayBagReminderPage(
                                 MaterialTheme(
                                     colorScheme = base.copy(
                                         primary = colors.onScene,
-                                        onSurface = colors.onScene)
+                                        onSurface = colors.onScene
+                                    )
                                 ) {
                                     CompositionLocalProvider(LocalContentColor provides colors.onScene) {
                                         Column {
@@ -277,8 +269,18 @@ fun HolidayBagReminderBeachPreview() {
                 name = "Summer Vacation",
                 durationDay = 14,
                 items = listOf(
-                    ItemInBagUiState.CheckMode(id = "sunglasses", name = "Sunglasses", checked = false, quantity = 1),
-                    ItemInBagUiState.CheckMode(id = "swimsuit", name = "Swimsuit", checked = true, quantity = 2),
+                    ItemInBagUiState.CheckMode(
+                        id = "sunglasses",
+                        name = "Sunglasses",
+                        checked = false,
+                        quantity = 1
+                    ),
+                    ItemInBagUiState.CheckMode(
+                        id = "swimsuit",
+                        name = "Swimsuit",
+                        checked = true,
+                        quantity = 2
+                    ),
                 ),
                 palette = HolidayPalette.Beach,
             ),
@@ -328,7 +330,7 @@ fun HolidayBagReminderScreenCompletePreview() {
                 palette = HolidayPalette.Other,
             ),
             onEditModeToggle = { },
-            onItemCheckedChange = { string: String, bool: Boolean -> },
+            onItemCheckedChange = { _: String, _: Boolean -> },
             onDurationChange = { },
             onReinitialize = { },
             initializeBagDialogUiState = null,
@@ -353,7 +355,7 @@ fun HolidayBagReminderScreenEmptyPreview() {
                 palette = HolidayPalette.Ski,
             ),
             onEditModeToggle = { },
-            onItemCheckedChange = { string: String, bool: Boolean -> },
+            onItemCheckedChange = { _: String, _: Boolean -> },
             onDurationChange = { },
             onReinitialize = { },
             initializeBagDialogUiState = null,
@@ -372,7 +374,7 @@ fun HolidayBagReminderScreenLoadingPreview() {
         HolidayBagReminderPage(
             uiState = HolidayBagReminderUiState.Loading,
             onEditModeToggle = { },
-            onItemCheckedChange = { string: String, bool: Boolean -> },
+            onItemCheckedChange = { _: String, _: Boolean -> },
             onDurationChange = { },
             onReinitialize = { },
             initializeBagDialogUiState = null,
@@ -391,7 +393,7 @@ fun HolidayBagReminderScreenErrorPreview() {
         HolidayBagReminderPage(
             uiState = HolidayBagReminderUiState.Error("Failed to load holiday data"),
             onEditModeToggle = { },
-            onItemCheckedChange = { string: String, bool: Boolean -> },
+            onItemCheckedChange = { _: String, _: Boolean -> },
             onDurationChange = { },
             onReinitialize = { },
             initializeBagDialogUiState = null,
@@ -442,10 +444,25 @@ fun HolidayBagReminderScreenEditingPreview() {
 }
 
 private fun widePreviewCheckItems(allChecked: Boolean = false) = listOf(
-    ItemInBagUiState.CheckMode(id = "sunglasses", name = "Sunglasses", checked = allChecked, quantity = 1),
-    ItemInBagUiState.CheckMode(id = "sunscreen", name = "Sunscreen", checked = allChecked, quantity = 1),
+    ItemInBagUiState.CheckMode(
+        id = "sunglasses",
+        name = "Sunglasses",
+        checked = allChecked,
+        quantity = 1
+    ),
+    ItemInBagUiState.CheckMode(
+        id = "sunscreen",
+        name = "Sunscreen",
+        checked = allChecked,
+        quantity = 1
+    ),
     ItemInBagUiState.CheckMode(id = "swimsuit", name = "Swimsuit", checked = true, quantity = 2),
-    ItemInBagUiState.CheckMode(id = "beach_towel", name = "Beach Towel", checked = true, quantity = 3),
+    ItemInBagUiState.CheckMode(
+        id = "beach_towel",
+        name = "Beach Towel",
+        checked = true,
+        quantity = 3
+    ),
 )
 
 @Composable
@@ -487,7 +504,12 @@ fun HolidayBagReminderWideEditingPreview() {
             name = "Summer Vacation",
             durationDay = 14,
             items = widePreviewCheckItems().map {
-                ItemInBagUiState.EditMode(it.id, it.name, it.quantity, isDurationIndependant = false)
+                ItemInBagUiState.EditMode(
+                    it.id,
+                    it.name,
+                    it.quantity,
+                    isDurationIndependant = false
+                )
             },
             isEditingOn = true,
             palette = HolidayPalette.Ski,

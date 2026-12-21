@@ -41,11 +41,7 @@ class SettingsViewModel(
     fun toggleShowTooltipKeepScreenOn() {
         _uiState.update { it.copy(showTooltip = !it.showTooltip) }
     }
-
-    fun hideTooltip() {
-        _uiState.update { it.copy(showTooltip = false) }
-    }
-
+    
     fun onBackPressed() {
         _navigationEvents.update { currentEvents ->
             currentEvents + SettingsNavigationEvent.NavigateBack

@@ -18,8 +18,8 @@ import kotlin.math.roundToInt
 
 /**
  * [header] with [content] below it. When [coverEnabled], scrolling a list inside [content] down first slides
- * the whole [content] up over the fixed header (one offset shared by every list), and the header comes back
- * once the scrolled list is back at its top.
+ * the whole [content] up over the fixed header (one offset shared by every list), fading the header out as it's
+ * covered, and the header comes back once the scrolled list is back at its top.
  */
 @Composable
 fun CoverableHeaderLayout(
@@ -45,7 +45,12 @@ fun CoverableHeaderLayout(
             it.measure(loose.copy(maxHeight = (constraints.maxHeight - top).coerceAtLeast(0)))
         }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            headerPlaceables.forEach { it.place(0, 0) }
+            // Alpha read in the layer block: scrolling only redraws the header, no re-layout.
+            headerPlaceables.forEach {
+                it.placeWithLayer(0, 0) {
+                    alpha = if (cover.maxOffset > 0f) 1f - cover.offset / cover.maxOffset else 1f
+                }
+            }
             // Placed after the header, so it's drawn over it.
             contentPlaceables.forEach { it.place(0, top) }
         }

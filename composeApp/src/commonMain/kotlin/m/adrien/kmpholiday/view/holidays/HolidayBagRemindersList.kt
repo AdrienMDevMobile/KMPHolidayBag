@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package m.adrien.kmpholiday.view.holidays
 
 import androidx.compose.foundation.layout.Box
@@ -48,7 +50,6 @@ fun HolidaysReminderPageLoaded(
 fun HolidayBagRemindersList(
     list: List<HolidayBagReminderPreviewUiState>,
     goToHoliday: (String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     list.forEach { holiday ->
         HolidayBagReminderButton(

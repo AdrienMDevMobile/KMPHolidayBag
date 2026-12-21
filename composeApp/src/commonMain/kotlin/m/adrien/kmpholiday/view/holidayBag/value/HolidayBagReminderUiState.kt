@@ -26,9 +26,9 @@ sealed class HolidayBagReminderUiState {
         val canListCoverHeader: Boolean = false,
     ) : HolidayBagReminderUiState() {
         // Wide layout columns, in the order of [items]. Empty in edit mode (no checked state there).
-        val toPack: List<ItemInBagUiState.CheckMode> =
+        val unpackedItems: List<ItemInBagUiState.CheckMode> =
             items.filterIsInstance<ItemInBagUiState.CheckMode>().filterNot { it.checked }
-        val packed: List<ItemInBagUiState.CheckMode> =
+        val packedItems: List<ItemInBagUiState.CheckMode> =
             items.filterIsInstance<ItemInBagUiState.CheckMode>().filter { it.checked }
     }
 

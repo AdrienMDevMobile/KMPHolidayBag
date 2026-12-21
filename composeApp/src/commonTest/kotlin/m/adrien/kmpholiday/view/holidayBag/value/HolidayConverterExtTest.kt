@@ -25,16 +25,16 @@ class HolidayConverterExtTest {
     fun toPack_and_packed_split_checked_items_and_keep_the_original_order() {
         val value = assertIs<HolidayBagReminderUiState.Value>(holiday.toUiState(isEditingOn = false))
 
-        assertEquals(listOf("swimsuit", "socks"), value.toPack.map { it.id })
-        assertEquals(listOf("hat", "towel"), value.packed.map { it.id })
+        assertEquals(listOf("swimsuit", "socks"), value.unpackedItems.map { it.id })
+        assertEquals(listOf("hat", "towel"), value.packedItems.map { it.id })
     }
 
     @Test
     fun toPack_and_packed_are_empty_in_edit_mode() {
         val value = assertIs<HolidayBagReminderUiState.Value>(holiday.toUiState(isEditingOn = true))
 
-        assertTrue(value.toPack.isEmpty())
-        assertTrue(value.packed.isEmpty())
+        assertTrue(value.unpackedItems.isEmpty())
+        assertTrue(value.packedItems.isEmpty())
     }
 
     @Test

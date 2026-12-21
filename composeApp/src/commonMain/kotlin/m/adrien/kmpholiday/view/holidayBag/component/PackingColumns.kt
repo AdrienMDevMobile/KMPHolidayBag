@@ -44,15 +44,15 @@ fun PackingColumns(
     }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         PackingColumn(
-            title = stringResource(Res.string.to_pack_column_title, uiState.toPack.size),
+            title = stringResource(Res.string.to_pack_column_title, uiState.unpackedItems.size),
             titleColor = titleColor,
             modifier = Modifier.weight(1f),
-        ) { itemsList(uiState.toPack, stringResource(Res.string.to_pack_column_empty), Modifier) }
+        ) { itemsList(uiState.unpackedItems, stringResource(Res.string.to_pack_column_empty), Modifier) }
         PackingColumn(
-            title = stringResource(Res.string.packed_column_title, uiState.packed.size),
+            title = stringResource(Res.string.packed_column_title, uiState.packedItems.size),
             titleColor = titleColor,
             modifier = Modifier.weight(1f),
-        ) { itemsList(uiState.packed, stringResource(Res.string.packed_column_empty), Modifier) }
+        ) { itemsList(uiState.packedItems, stringResource(Res.string.packed_column_empty), Modifier) }
     }
 }
 
