@@ -43,6 +43,7 @@
     <string name="fixed_qty_on_state">Fixed quantity</string>
     <string name="fixed_qty_off_state">Quantity scales with trip duration</string>
     <string name="quantity_state">Quantity: %1$d</string>
+    <string name="item_toggled_announcement">%1$s: %2$s</string>
     <string name="keep_screen_on_on_state">Screen stays on</string>
     <string name="keep_screen_on_off_state">Screen can turn off</string>
 

@@ -1,7 +1,11 @@
 package m.adrien.kmpholiday.view.holidayBag.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,10 +23,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +63,7 @@ internal val QUANTITY_COLUMN_WIDTH = 64.dp
 internal val CHECKBOX_COLUMN_WIDTH = 48.dp
 private val STEPPER_ICON_SIZE = 20.dp
 private const val CHECKED_ROW_ALPHA = 0.5f
+private val FOCUS_BORDER_SHAPE = RoundedCornerShape(4.dp)
 
 @Composable
 fun ItemInBag(
@@ -64,12 +75,17 @@ fun ItemInBag(
     modifier: Modifier = Modifier,
     // Lets the parent show the checkbox as already toggled while a vanish animation is still
     // playing, ahead of the real state commit that happens once it finishes.
-    checkedOverride: Boolean? = null
+    checkedOverride: Boolean? = null,
+    // Check mode: lets the list move focus to this row's name + quantity group after a toggle.
+    focusRequester: FocusRequester = remember { FocusRequester() },
+    onCheckboxFocusChanged: (Boolean) -> Unit = {},
 ) {
     // Dims checked rows. Not animated: the row's LazyColumn key includes `checked`, so a toggle
     // creates a new row anyway; using checkedOverride applies the dimming as soon as the user taps.
     val isChecked = checkedOverride ?: (item as? ItemInBagUiState.CheckMode)?.checked ?: false
     val rowAlpha = if (isChecked) CHECKED_ROW_ALPHA else 1f
+    val groupInteractionSource = remember { MutableInteractionSource() }
+    val isGroupFocused by groupInteractionSource.collectIsFocusedAsState()
 
     Row(
         modifier = modifier
@@ -78,9 +94,17 @@ fun ItemInBag(
             .alpha(rowAlpha)
             // Check mode: TalkBack reads the name and quantity as one node. The checkbox stays
             // separately focusable since toggleable controls merge their own semantics.
+            // The group is focusable so focus can land on it once the previous row vanishes.
             .then(
-                if (item is ItemInBagUiState.CheckMode) Modifier.semantics(mergeDescendants = true) {}
-                else Modifier
+                if (item is ItemInBagUiState.CheckMode) {
+                    Modifier
+                        .semantics(mergeDescendants = true) {}
+                        .then(if (isGroupFocused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, FOCUS_BORDER_SHAPE) else Modifier)
+                        .focusRequester(focusRequester)
+                        .focusable(interactionSource = groupInteractionSource)
+                } else {
+                    Modifier
+                }
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -109,6 +133,7 @@ fun ItemInBag(
                     item,
                     onCheckedChange,
                     checkedOverride = checkedOverride,
+                    onCheckboxFocusChanged = onCheckboxFocusChanged,
                 )
             }
         }
@@ -192,6 +217,7 @@ private fun ItemInBagCheckOptions(
     onCheckedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
     checkedOverride: Boolean? = null,
+    onCheckboxFocusChanged: (Boolean) -> Unit = {},
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -221,10 +247,12 @@ private fun ItemInBagCheckOptions(
             Checkbox(
                 checked = checked,
                 onCheckedChange = { onCheckedChange(it) },
-                modifier = Modifier.semantics {
-                    contentDescription = checkDescription
-                    stateDescription = packedState
-                },
+                modifier = Modifier
+                    .onFocusChanged { onCheckboxFocusChanged(it.isFocused) }
+                    .semantics {
+                        contentDescription = checkDescription
+                        stateDescription = packedState
+                    },
             )
         }
     }

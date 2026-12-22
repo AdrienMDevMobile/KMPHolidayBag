@@ -14,15 +14,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kmpholiday.composeapp.generated.resources.Res
+import kmpholiday.composeapp.generated.resources.item_not_packed_state
+import kmpholiday.composeapp.generated.resources.item_packed_state
+import kmpholiday.composeapp.generated.resources.item_toggled_announcement
 import kmpholiday.composeapp.generated.resources.items_list_empty
+import m.adrien.kmpholiday.util.rememberAccessibilityAnnouncer
+import m.adrien.kmpholiday.util.rememberIsScreenReaderEnabled
 import m.adrien.kmpholiday.view.holidayBag.value.ItemInBagUiState
 import org.jetbrains.compose.resources.stringResource
 
@@ -42,6 +50,9 @@ private fun itemKey(item: ItemInBagUiState): String = when (item) {
 }
 
 private const val VANISH_SLIDE_FACTOR = 1.5f
+
+// Focus to move to `targetId` once `toggledId` has vanished (its pending entry is gone).
+private data class PendingFocus(val toggledId: String, val targetId: String)
 
 @Composable
 fun ItemsInBagList(
@@ -67,6 +78,16 @@ fun ItemsInBagList(
     val scope = rememberCoroutineScope()
     val latestItems by rememberUpdatedState(items)
     val latestOnItemCheckedChange by rememberUpdatedState(onItemCheckedChange)
+
+    // When a toggled row vanishes, its focused node disappears and screen readers / keyboard focus
+    // jump back to the top of the screen. Instead, focus moves to the neighbouring row, but only
+    // for screen reader users or when the checkbox had keyboard focus, so plain taps change nothing.
+    val isScreenReaderEnabled = rememberIsScreenReaderEnabled()
+    var focusedCheckboxId by remember { mutableStateOf<String?>(null) }
+    var pendingFocus by remember { mutableStateOf<PendingFocus?>(null) }
+    val announce = rememberAccessibilityAnnouncer()
+    val packedLabel = stringResource(Res.string.item_packed_state)
+    val notPackedLabel = stringResource(Res.string.item_not_packed_state)
 
     LaunchedEffect(items) {
         val settled = pending.filter { (id, check) ->
@@ -104,10 +125,38 @@ fun ItemsInBagList(
                 ) {
                     items(items, key = { itemKey(it) }) { item ->
                         val pendingCheck = pending[item.id]
+                        val focusRequester = remember { FocusRequester() }
+                        val packedAnnouncement = stringResource(Res.string.item_toggled_announcement, item.name, packedLabel)
+                        val notPackedAnnouncement = stringResource(Res.string.item_toggled_announcement, item.name, notPackedLabel)
+                        val focus = pendingFocus
+                        if (focus?.targetId == item.id && pending[focus.toggledId] == null && pendingCheck == null) {
+                            LaunchedEffect(focus) {
+                                focusRequester.requestFocus()
+                                pendingFocus = null
+                            }
+                        }
                         ItemInBag(
                             item = item,
                             checkedOverride = pendingCheck?.target,
+                            focusRequester = focusRequester,
+                            onCheckboxFocusChanged = { focused ->
+                                if (focused) focusedCheckboxId = item.id
+                                else if (focusedCheckboxId == item.id) focusedCheckboxId = null
+                            },
                             onCheckedChange = { checked ->
+                                if (pending[item.id] != null) {
+                                    // Re-toggle mid-animation cancels the vanish: keep focus where it is.
+                                    if (pendingFocus?.toggledId == item.id) pendingFocus = null
+                                } else {
+                                    if (isScreenReaderEnabled() || focusedCheckboxId == item.id) {
+                                        focusTargetAfterToggle(
+                                            ids = latestItems.map { it.id },
+                                            toggledId = item.id,
+                                            skip = pending.keys,
+                                        )?.let { pendingFocus = PendingFocus(item.id, it) }
+                                    }
+                                    announce(if (checked) packedAnnouncement else notPackedAnnouncement)
+                                }
                                 // Trigger the vanish animation instead of committing immediately;
                                 // onCheckToggled commits the real change once it finishes.
                                 onCheckToggled(
