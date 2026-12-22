@@ -35,6 +35,7 @@
     <string name="fixed_qty_info_content_description">What does Fixed Qty mean?</string>
     <string name="fixed_qty_explanation_text">When Fixed Qty is on, this item\'s quantity stays the same no matter how long the trip is. When it\'s off, the quantity is multiplied by the trip duration.</string>
     <string name="ok_button">OK</string>
+    <string name="check_item_content_description">Check: %1$s</string>
 
     <!-- TalkBack state descriptions, announced when the control's state changes -->
     <string name="item_packed_state">Packed</string>

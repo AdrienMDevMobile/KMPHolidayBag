@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kmpholiday.composeapp.generated.resources.Res
@@ -45,7 +46,10 @@ fun ItemsInBagListHeader(
                     text = stringResource(Res.string.quantity_column_title),
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.width(QUANTITY_STEPPER_COLUMN_WIDTH)
+                    // Hidden from TalkBack: each row's stepper already announces its quantity.
+                    modifier = Modifier
+                        .width(QUANTITY_STEPPER_COLUMN_WIDTH)
+                        .clearAndSetSemantics {}
                 )
                 Row(
                     modifier = Modifier.width(FIXED_QTY_COLUMN_WIDTH),
@@ -78,7 +82,10 @@ fun ItemsInBagListHeader(
                     text = stringResource(Res.string.quantity_column_title),
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.width(QUANTITY_COLUMN_WIDTH)
+                    // Hidden from TalkBack: each row already announces its quantity with the name.
+                    modifier = Modifier
+                        .width(QUANTITY_COLUMN_WIDTH)
+                        .clearAndSetSemantics {}
                 )
                 Spacer(modifier = Modifier.width(CHECKBOX_COLUMN_WIDTH))
             }

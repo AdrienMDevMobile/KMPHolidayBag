@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import kmpholiday.composeapp.generated.resources.Res
+import kmpholiday.composeapp.generated.resources.check_item_content_description
 import kmpholiday.composeapp.generated.resources.decrease_quantity_content_description
 import kmpholiday.composeapp.generated.resources.delete_item_content_description
 import kmpholiday.composeapp.generated.resources.fixed_qty_off_state
@@ -72,14 +75,22 @@ fun ItemInBag(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
-            .alpha(rowAlpha),
+            .alpha(rowAlpha)
+            // Check mode: TalkBack reads the name and quantity as one node. The checkbox stays
+            // separately focusable since toggleable controls merge their own semantics.
+            .then(
+                if (item is ItemInBagUiState.CheckMode) Modifier.semantics(mergeDescendants = true) {}
+                else Modifier
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = item.name,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f)
+            // Name as contentDescription so the merged row reads "Name, Quantity: 5" in order.
+            modifier = Modifier
+                .weight(1f)
         )
 
         when (item) {
@@ -187,11 +198,15 @@ private fun ItemInBagCheckOptions(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
     ) {
+        val quantityDescription = stringResource(Res.string.quantity_state, item.quantity)
         Text(
             text = item.quantity.toString(),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.width(QUANTITY_COLUMN_WIDTH)
+            // Replaces the raw number so TalkBack doesn't read "3" on top of "Quantity: 3".
+            modifier = Modifier
+                .width(QUANTITY_COLUMN_WIDTH)
+                .clearAndSetSemantics { contentDescription = quantityDescription }
         )
 
         Box(
@@ -202,10 +217,14 @@ private fun ItemInBagCheckOptions(
             val packedState = stringResource(
                 if (checked) Res.string.item_packed_state else Res.string.item_not_packed_state
             )
+            val checkDescription = stringResource(Res.string.check_item_content_description, item.name)
             Checkbox(
                 checked = checked,
                 onCheckedChange = { onCheckedChange(it) },
-                modifier = Modifier.semantics { stateDescription = packedState },
+                modifier = Modifier.semantics {
+                    contentDescription = checkDescription
+                    stateDescription = packedState
+                },
             )
         }
     }
