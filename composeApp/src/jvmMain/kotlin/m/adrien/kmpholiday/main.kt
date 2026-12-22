@@ -12,7 +12,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "KMPHoliday",
+            title = "Sac de voyage",
         ) {
             App()
         }
