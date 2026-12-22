@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kmpholiday.composeapp.generated.resources.Res
 import kmpholiday.composeapp.generated.resources.back_button_content_description
+import kmpholiday.composeapp.generated.resources.info_button_content_description
 import kmpholiday.composeapp.generated.resources.settings_keep_screen_on_description
 import kmpholiday.composeapp.generated.resources.settings_keep_screen_on_title
 import kmpholiday.composeapp.generated.resources.keep_screen_on_off_state
@@ -118,7 +119,7 @@ fun SettingsPage(
                         IconButton(onClick = { onInfoButtonClick() }) {
                             Icon(
                                 imageVector = Icons.Filled.Info,
-                                contentDescription = stringResource(Res.string.back_button_content_description),
+                                contentDescription = stringResource(Res.string.info_button_content_description),
                                 modifier = Modifier.size(20.dp)
                             )
                         }

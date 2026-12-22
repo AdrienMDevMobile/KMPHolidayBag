@@ -5,7 +5,7 @@
     <string name="settings_keep_screen_on_description">Keep screen on while inside the list of a holiday bag</string>
     <string name="settings_title">Settings</string>
     <string name="back_button_content_description">Back</string>
-    <string name="info_button_content_description">Info</string>
+    <string name="info_button_content_description">What does Keep screen on mean?</string>
 
     <!-- Holidays Screen -->
     <string name="holidays_title">Holiday Bag Reminders</string>
