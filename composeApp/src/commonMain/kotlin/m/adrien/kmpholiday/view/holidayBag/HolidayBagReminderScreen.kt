@@ -38,6 +38,7 @@ import m.adrien.kmpholiday.view.shared.LoadingPage
 import m.adrien.kmpholiday.view.shared.scene.CategoryScene
 import m.adrien.kmpholiday.view.shared.theme.HolidayPalette
 import m.adrien.kmpholiday.view.shared.theme.colors
+import org.jetbrains.compose.resources.StringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 // Two packing columns from Material's "medium" width.
@@ -70,6 +71,8 @@ fun HolidayBagReminderScreen(
 
     val showFixedQtyExplanation by viewModel.showFixedQtyExplanation.collectAsState()
 
+    val headerDurationError by viewModel.headerDurationError.collectAsState()
+
     val events by viewModel.navigationEvents.collectAsState()
 
     // Handle navigation events as a cold flow
@@ -97,6 +100,8 @@ fun HolidayBagReminderScreen(
         onItemDelete = { itemId -> viewModel.deleteItem(itemId) },
         showFixedQtyExplanation = showFixedQtyExplanation,
         onFixedQtyInfoClick = { viewModel.toggleShowFixedQtyExplanation() },
+        headerDurationError = headerDurationError,
+        onHeaderDurationTextChange = { duration -> viewModel.onHeaderDurationTextChanged(duration) },
         onDurationChange = { duration -> viewModel.changeHolidayDuration(duration) },
         onReinitialize = {
             viewModel.showInitializeDialog(currentDuration)
@@ -126,6 +131,8 @@ fun HolidayBagReminderPage(
     onItemDelete: (String) -> Unit = {},
     showFixedQtyExplanation: Boolean = false,
     onFixedQtyInfoClick: () -> Unit = {},
+    headerDurationError: StringResource? = null,
+    onHeaderDurationTextChange: (String) -> Unit = {},
     onDurationChange: (String) -> Unit,
     onReinitialize: () -> Unit,
     onValidateReinitialize: () -> Unit,
@@ -201,6 +208,8 @@ fun HolidayBagReminderPage(
                                                 durationDay = uiState.durationDay,
                                                 isEditing = uiState.isEditingOn,
                                                 onEditModeToggle = onEditModeToggle,
+                                                durationError = headerDurationError,
+                                                onDurationTextChange = onHeaderDurationTextChange,
                                                 onDurationChange = onDurationChange,
                                                 onReinitialize = onReinitialize,
                                                 onBackPressed = onBackPressed,

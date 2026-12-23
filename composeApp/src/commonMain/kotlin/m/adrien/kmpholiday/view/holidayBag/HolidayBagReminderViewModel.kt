@@ -25,6 +25,7 @@ import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
 import m.adrien.kmpholiday.view.holidayBag.value.durationError
 import m.adrien.kmpholiday.view.holidayBag.value.toUiState
 import m.adrien.kmpholiday.util.AppPlatform
+import org.jetbrains.compose.resources.StringResource
 
 class HolidayBagReminderViewModel(
     val holidayRepository: HolidayBagReminderRepository,
@@ -47,6 +48,11 @@ class HolidayBagReminderViewModel(
         get() = _initializeBagDialogUiState
     private val _initializeBagDialogUiState: MutableStateFlow<InitializeBagDialogUiState?> =
         MutableStateFlow(null)
+
+    // Header duration field error, owned here like the reset dialog's so both use the same path.
+    val headerDurationError: StateFlow<StringResource?>
+        get() = _headerDurationError
+    private val _headerDurationError = MutableStateFlow<StringResource?>(null)
 
     val navigationEvents: StateFlow<List<HolidayBagNavigationEvent>>
         get() = _navigationEvents
@@ -74,6 +80,12 @@ class HolidayBagReminderViewModel(
 
     fun toggleEditMode() {
         isEditingOn.value = !isEditingOn.value
+        // The header field restarts from the stored duration, which is valid.
+        _headerDurationError.value = null
+    }
+
+    fun onHeaderDurationTextChanged(duration: String) {
+        _headerDurationError.value = durationError(duration)
     }
 
     fun toggleShowFixedQtyExplanation() {

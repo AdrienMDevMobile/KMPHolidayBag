@@ -41,7 +41,7 @@ import kmpholiday.composeapp.generated.resources.edit_duration_content_descripti
 import kmpholiday.composeapp.generated.resources.reinitialize_holiday_content_description
 import kmpholiday.composeapp.generated.resources.save_button
 import m.adrien.kmpholiday.view.holidayBag.value.MAX_DURATION_DAYS
-import m.adrien.kmpholiday.view.holidayBag.value.durationError
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -50,6 +50,8 @@ fun HolidayHeader(
     durationDay: Int,
     isEditing: Boolean,
     onEditModeToggle: () -> Unit,
+    durationError: StringResource?,
+    onDurationTextChange: (String) -> Unit,
     onDurationChange: (String) -> Unit,
     onReinitialize: () -> Unit,
     onBackPressed: () -> Unit,
@@ -63,8 +65,10 @@ fun HolidayHeader(
         if (isEditing) {
             HolidayHeaderEditMode(
                 durationText = durationText,
+                error = durationError,
                 onDurationTextChange = { newText ->
                     durationText = newText
+                    onDurationTextChange(newText)
                 },
                 onSave = {
                     onDurationChange(durationText)
@@ -141,12 +145,12 @@ fun HolidayHeader(
 @Composable
 fun HolidayHeaderEditMode(
     durationText: String,
+    error: StringResource?,
     onDurationTextChange: (String) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val error = durationError(durationText)
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -221,6 +225,8 @@ fun HolidayHeaderPreview() {
             durationDay = 14,
             isEditing = false,
             onEditModeToggle = { },
+            durationError = null,
+            onDurationTextChange = { },
             onDurationChange = { },
             onReinitialize = { },
             onBackPressed = { }
@@ -237,6 +243,8 @@ fun HolidayHeaderPreviewEditing() {
             durationDay = 14,
             isEditing = true,
             onEditModeToggle = { },
+            durationError = null,
+            onDurationTextChange = { },
             onDurationChange = { },
             onReinitialize = { },
             onBackPressed = { }
@@ -250,6 +258,7 @@ fun HolidayHeaderEditModePreview() {
     MaterialTheme {
         HolidayHeaderEditMode(
             durationText = "14",
+            error = null,
             onDurationTextChange = { },
             onSave = { },
             onCancel = { }

@@ -1,6 +1,9 @@
 package m.adrien.kmpholiday.view.holidayBag
 
 import androidx.lifecycle.SavedStateHandle
+import kmpholiday.composeapp.generated.resources.Res
+import kmpholiday.composeapp.generated.resources.error_duration_invalid_number
+import kmpholiday.composeapp.generated.resources.error_duration_too_long
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -161,6 +164,22 @@ class HolidayBagReminderViewModelTest {
             advanceUntilIdle()
             assertEquals(10, repository.state.value.duration, "input '$invalid' should be ignored")
         }
+    }
+
+    @Test
+    fun header_duration_error_follows_the_text_and_clears_on_edit_toggle() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+
+        viewModel.onHeaderDurationTextChanged("abc")
+        assertEquals(Res.string.error_duration_invalid_number, viewModel.headerDurationError.value)
+        viewModel.onHeaderDurationTextChanged("366")
+        assertEquals(Res.string.error_duration_too_long, viewModel.headerDurationError.value)
+        viewModel.onHeaderDurationTextChanged("365")
+        assertEquals(null, viewModel.headerDurationError.value)
+
+        viewModel.onHeaderDurationTextChanged("-1")
+        viewModel.toggleEditMode()
+        assertEquals(null, viewModel.headerDurationError.value)
     }
 
     @Test
