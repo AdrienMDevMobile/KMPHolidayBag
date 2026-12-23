@@ -23,6 +23,7 @@ import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagNavigationEvent
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
 import m.adrien.kmpholiday.view.holidayBag.value.durationError
+import m.adrien.kmpholiday.view.holidayBag.value.validDurationOrNull
 import m.adrien.kmpholiday.view.holidayBag.value.toUiState
 import m.adrien.kmpholiday.util.AppPlatform
 import org.jetbrains.compose.resources.StringResource
@@ -131,9 +132,9 @@ class HolidayBagReminderViewModel(
     }
 
     fun changeHolidayDuration(duration: String) {
-        if (durationError(duration) != null) return
+        val days = validDurationOrNull(duration) ?: return
         viewModelScope.launch {
-            holidayRepository.setHolidayDuration(holidayId, duration.toInt())
+            holidayRepository.setHolidayDuration(holidayId, days)
         }
     }
 
@@ -142,17 +143,13 @@ class HolidayBagReminderViewModel(
             val currentState = _initializeBagDialogUiState.value ?: return@launch
             val durationString =
                 currentState.duration.ifBlank { currentState.durationDefault.toString() }
-            val error = durationError(durationString)
-            if (error == null) {
-
-                holidayRepository.resetWithNewDuration(
-                    holidayId,
-                    durationString.toInt()
-                )
+            val days = validDurationOrNull(durationString)
+            if (days != null) {
+                holidayRepository.resetWithNewDuration(holidayId, days)
                 _initializeBagDialogUiState.value = null
             } else {
                 _initializeBagDialogUiState.value = currentState.copy(
-                    error = error
+                    error = durationError(durationString)
                 )
             }
         }

@@ -18,3 +18,7 @@ fun durationError(duration: String): StringResource? {
         else -> null
     }
 }
+
+// The parsed number of days when valid, so callers never parse again after validating.
+fun validDurationOrNull(duration: String): Int? =
+    if (durationError(duration) == null) duration.toInt() else null
