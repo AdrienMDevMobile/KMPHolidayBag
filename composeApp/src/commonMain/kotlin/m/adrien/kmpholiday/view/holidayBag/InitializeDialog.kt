@@ -27,6 +27,7 @@ import kmpholiday.composeapp.generated.resources.error_duration_negative
 import kmpholiday.composeapp.generated.resources.new_duration_label
 import kmpholiday.composeapp.generated.resources.validate_button
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
+import m.adrien.kmpholiday.view.holidayBag.value.MAX_DURATION_DAYS
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -68,7 +69,7 @@ fun InitializeDialog(
                     isError = uiState.error != null,
                     supportingText = {
                         if (uiState.error != null) {
-                            Text(stringResource(uiState.error))
+                            Text(stringResource(uiState.error, MAX_DURATION_DAYS))
                         }
                     },
                     singleLine = true,

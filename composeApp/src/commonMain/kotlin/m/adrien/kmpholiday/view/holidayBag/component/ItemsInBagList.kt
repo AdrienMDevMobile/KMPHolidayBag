@@ -59,7 +59,7 @@ fun ItemsInBagList(
     items: List<ItemInBagUiState>,
     isEditingOn: Boolean,
     onItemCheckedChange: (String, Boolean) -> Unit = { _, _ -> },
-    onItemQuantityChange: (String, Int) -> Unit = { _, _ -> },
+    onItemQuantityStep: (String, Int) -> Unit = { _, _ -> },
     onItemDurationIndependantChange: (String, Boolean) -> Unit = { _, _ -> },
     onItemDelete: (String) -> Unit = {},
     onFixedQtyInfoClick: () -> Unit = {},
@@ -168,7 +168,7 @@ fun ItemsInBagList(
                                     onCommit = { id, c -> latestOnItemCheckedChange(id, c) }
                                 )
                             },
-                            onQuantityChange = { delta -> onItemQuantityChange(item.id, delta) },
+                            onQuantityStep = { delta -> onItemQuantityStep(item.id, delta) },
                             onDurationIndependantChange = { durationIndependant ->
                                 onItemDurationIndependantChange(item.id, durationIndependant)
                             },

@@ -69,8 +69,7 @@ private val FOCUS_BORDER_SHAPE = RoundedCornerShape(4.dp)
 fun ItemInBag(
     item: ItemInBagUiState,
     onCheckedChange: (Boolean) -> Unit = {},
-    // Receives a step (+1 / -1), not a total: the shown quantity may be stale after fast taps.
-    onQuantityChange: (Int) -> Unit = {},
+    onQuantityStep: (Int) -> Unit = {}, /// Step = change by +1 or -1
     onDurationIndependantChange: (Boolean) -> Unit = {},
     onDelete: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -122,7 +121,7 @@ fun ItemInBag(
             is ItemInBagUiState.EditMode -> {
                 ItemInBagEditOptions(
                     item,
-                    onQuantityChange,
+                    onQuantityStep,
                     onDurationIndependantChange,
                     onDelete,
                     modifier = Modifier.weight(1f)
@@ -144,7 +143,7 @@ fun ItemInBag(
 @Composable
 private fun ItemInBagEditOptions(
     item: ItemInBagUiState.EditMode,
-    onQuantityChange: (Int) -> Unit = {},
+    onQuantityStep: (Int) -> Unit = {},
     onDurationIndependantChange: (Boolean) -> Unit = {},
     onDelete: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -170,7 +169,7 @@ private fun ItemInBagEditOptions(
                 modifier = Modifier
                     .size(STEPPER_ICON_SIZE)
                     .semantics { stateDescription = quantityState }
-                    .clickable { onQuantityChange(-1) }
+                    .clickable { onQuantityStep(-1) }
             )
             Text(
                 text = item.quantity.toString(),
@@ -184,7 +183,7 @@ private fun ItemInBagEditOptions(
                 modifier = Modifier
                     .size(STEPPER_ICON_SIZE)
                     .semantics { stateDescription = quantityState }
-                    .clickable { onQuantityChange(1) }
+                    .clickable { onQuantityStep(1) }
             )
         }
         Box(

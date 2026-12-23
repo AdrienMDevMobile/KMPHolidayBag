@@ -7,7 +7,6 @@ import kmpholiday.composeapp.generated.resources.error_duration_too_long
 import org.jetbrains.compose.resources.StringResource
 
 // Upper bound keeps quantity * duration far from Int overflow (which would show negative quantities).
-// Also written in error_duration_too_long: change both together.
 const val MAX_DURATION_DAYS = 365
 
 // Single duration rule for the header field and the reset dialog. Null when valid.

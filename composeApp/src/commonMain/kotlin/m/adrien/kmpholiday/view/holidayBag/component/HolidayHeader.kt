@@ -40,6 +40,7 @@ import kmpholiday.composeapp.generated.resources.duration_label
 import kmpholiday.composeapp.generated.resources.edit_duration_content_description
 import kmpholiday.composeapp.generated.resources.reinitialize_holiday_content_description
 import kmpholiday.composeapp.generated.resources.save_button
+import m.adrien.kmpholiday.view.holidayBag.value.MAX_DURATION_DAYS
 import m.adrien.kmpholiday.view.holidayBag.value.durationError
 import org.jetbrains.compose.resources.stringResource
 
@@ -156,7 +157,7 @@ fun HolidayHeaderEditMode(
             onValueChange = onDurationTextChange,
             label = { Text(stringResource(Res.string.duration_days_label)) },
             isError = error != null,
-            supportingText = error?.let { { Text(stringResource(it)) } },
+            supportingText = error?.let { { Text(stringResource(it, MAX_DURATION_DAYS)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number

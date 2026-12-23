@@ -90,7 +90,7 @@ fun HolidayBagReminderScreen(
         initializeBagDialogUiState = initializeDialogUiState,
         onEditModeToggle = { viewModel.toggleEditMode() },
         onItemCheckedChange = { itemId, checked -> viewModel.toggleItemChecked(itemId, checked) },
-        onItemQuantityChange = { itemId, delta -> viewModel.changeItemQuantityBy(itemId, delta) },
+        onItemQuantityStep = { itemId, delta -> viewModel.changeItemQuantityBy(itemId, delta) },
         onItemDurationIndependantChange = { itemId, durationIndependant ->
             viewModel.updateItemDurationIndependant(itemId, durationIndependant)
         },
@@ -121,7 +121,7 @@ fun HolidayBagReminderPage(
     initializeBagDialogUiState: InitializeBagDialogUiState?,
     onEditModeToggle: () -> Unit,
     onItemCheckedChange: (String, Boolean) -> Unit,
-    onItemQuantityChange: (String, Int) -> Unit = { _, _ -> },
+    onItemQuantityStep: (String, Int) -> Unit = { _, _ -> },
     onItemDurationIndependantChange: (String, Boolean) -> Unit = { _, _ -> },
     onItemDelete: (String) -> Unit = {},
     showFixedQtyExplanation: Boolean = false,
@@ -169,7 +169,7 @@ fun HolidayBagReminderPage(
                                     colors = colors,
                                     isEditingOn = uiState.isEditingOn,
                                     onItemCheckedChange = onItemCheckedChange,
-                                    onItemQuantityChange = onItemQuantityChange,
+                                    onItemQuantityStep = onItemQuantityStep,
                                     onItemDurationIndependantChange = onItemDurationIndependantChange,
                                     onItemDelete = onItemDelete,
                                     onFixedQtyInfoClick = onFixedQtyInfoClick,

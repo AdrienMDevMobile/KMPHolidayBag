@@ -51,5 +51,5 @@
     <string name="error_failed_to_load_holiday_data">Failed to load holiday data</string>
     <string name="error_duration_invalid_number">Please enter a valid number</string>
     <string name="error_duration_negative">Duration cannot be negative</string>
-    <string name="error_duration_too_long">Duration cannot exceed 365 days</string>
+    <string name="error_duration_too_long">Duration cannot exceed %1$d days</string>
 </resources>
