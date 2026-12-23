@@ -18,6 +18,15 @@ internal class PendingCheck(val target: Boolean) {
     var revoked = false
 }
 
+// Where focus should land once a toggled row vanishes: the row just below it before the resort,
+// else the row just above. Rows that are themselves vanishing (`skip`) are passed over.
+internal fun focusTargetAfterToggle(ids: List<String>, toggledId: String, skip: Set<String>): String? {
+    val index = ids.indexOf(toggledId)
+    if (index < 0) return null
+    val below = ids.drop(index + 1).firstOrNull { it !in skip }
+    return below ?: ids.take(index).lastOrNull { it !in skip }
+}
+
 // `latestItems` and `onCommit` are read when the animation ends, so they must return the latest values.
 internal fun onCheckToggled(
     pending: SnapshotStateMap<String, PendingCheck>,
