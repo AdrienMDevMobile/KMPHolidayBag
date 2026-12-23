@@ -156,7 +156,7 @@ class HolidayBagReminderViewModelTest {
         advanceUntilIdle()
         assertEquals(10, repository.state.value.duration)
 
-        listOf("-3", "", "abc").forEach { invalid ->
+        listOf("-3", "", "abc", "366", "100000000").forEach { invalid ->
             viewModel.changeHolidayDuration(invalid)
             advanceUntilIdle()
             assertEquals(10, repository.state.value.duration, "input '$invalid' should be ignored")
