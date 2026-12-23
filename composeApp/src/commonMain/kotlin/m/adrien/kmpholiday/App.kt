@@ -25,20 +25,22 @@ fun App() {
         ) {
             composable<Holidays> {
                 val viewModel: HolidaysViewModel = koinViewModel()
+                // launchSingleTop: a double tap must not open the same screen twice.
                 HolidaysScreen(
-                    onNavigateToHoliday = { id -> navController.navigate(Holiday(id)) },
-                    onNavigateToSettings = { navController.navigate(Settings) },
+                    onNavigateToHoliday = { id -> navController.navigate(Holiday(id)) { launchSingleTop = true } },
+                    onNavigateToSettings = { navController.navigate(Settings) { launchSingleTop = true } },
                     viewModel = viewModel
                 )
             }
+            // navigateUp, not popBackStack: a double back tap must never pop the start screen (blank screen).
             composable<Holiday> {
                 HolidayBagReminderScreen(
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.navigateUp() }
                 )
             }
             composable<Settings> {
                 SettingsScreen(
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = { navController.navigateUp() }
                 )
             }
         }
