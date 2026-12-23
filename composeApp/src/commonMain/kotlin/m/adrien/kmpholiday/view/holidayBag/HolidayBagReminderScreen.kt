@@ -90,12 +90,7 @@ fun HolidayBagReminderScreen(
         initializeBagDialogUiState = initializeDialogUiState,
         onEditModeToggle = { viewModel.toggleEditMode() },
         onItemCheckedChange = { itemId, checked -> viewModel.toggleItemChecked(itemId, checked) },
-        onItemQuantityChange = { itemId, quantity ->
-            viewModel.updateItemQuantity(
-                itemId,
-                quantity
-            )
-        },
+        onItemQuantityChange = { itemId, delta -> viewModel.changeItemQuantityBy(itemId, delta) },
         onItemDurationIndependantChange = { itemId, durationIndependant ->
             viewModel.updateItemDurationIndependant(itemId, durationIndependant)
         },

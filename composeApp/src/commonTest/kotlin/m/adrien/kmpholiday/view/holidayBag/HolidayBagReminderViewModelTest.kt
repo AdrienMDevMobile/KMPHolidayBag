@@ -114,16 +114,21 @@ class HolidayBagReminderViewModelTest {
     }
 
     @Test
-    fun updateItemQuantity_and_deleteItem_reach_the_repository() = runTest(dispatcher) {
+    fun changeItemQuantityBy_and_deleteItem_reach_the_repository() = runTest(dispatcher) {
         val viewModel = newViewModel()
 
-        viewModel.updateItemQuantity("socks", 4)
+        // Fast taps queued before any write lands: every step must count.
+        repeat(3) { viewModel.changeItemQuantityBy("socks", 1) }
         viewModel.deleteItem("swimsuit")
         advanceUntilIdle()
 
         assertEquals(listOf("swimsuit"), repository.deletedItems)
         assertEquals(listOf("socks"), repository.state.value.items.map { it.id })
         assertEquals(4, repository.state.value.items.single().quantity)
+
+        repeat(10) { viewModel.changeItemQuantityBy("socks", -1) }
+        advanceUntilIdle()
+        assertEquals(0, repository.state.value.items.single().quantity)
     }
 
     @Test

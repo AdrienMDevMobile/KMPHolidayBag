@@ -95,8 +95,9 @@ class HolidayBagReminderViewModel(
         }
     }
 
-    fun updateItemQuantity(itemId: String, quantity: Int) {
-        editItem(itemId) { it.copy(quantity = quantity) }
+    // Applies a step to the stored quantity (read fresh in editItem), so fast taps are never lost.
+    fun changeItemQuantityBy(itemId: String, delta: Int) {
+        editItem(itemId) { it.copy(quantity = (it.quantity + delta).coerceAtLeast(0)) }
     }
 
     fun updateItemDurationIndependant(itemId: String, isDurationIndependant: Boolean) {

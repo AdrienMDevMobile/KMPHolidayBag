@@ -168,12 +168,7 @@ fun ItemsInBagList(
                                     onCommit = { id, c -> latestOnItemCheckedChange(id, c) }
                                 )
                             },
-                            onQuantityChange = { quantity ->
-                                onItemQuantityChange(
-                                    item.id,
-                                    quantity
-                                )
-                            },
+                            onQuantityChange = { delta -> onItemQuantityChange(item.id, delta) },
                             onDurationIndependantChange = { durationIndependant ->
                                 onItemDurationIndependantChange(item.id, durationIndependant)
                             },
