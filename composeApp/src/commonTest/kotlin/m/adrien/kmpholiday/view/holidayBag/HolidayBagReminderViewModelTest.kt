@@ -1,6 +1,9 @@
 package m.adrien.kmpholiday.view.holidayBag
 
 import androidx.lifecycle.SavedStateHandle
+import kmpholiday.composeapp.generated.resources.Res
+import kmpholiday.composeapp.generated.resources.error_duration_invalid_number
+import kmpholiday.composeapp.generated.resources.error_duration_too_long
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -114,16 +117,21 @@ class HolidayBagReminderViewModelTest {
     }
 
     @Test
-    fun updateItemQuantity_and_deleteItem_reach_the_repository() = runTest(dispatcher) {
+    fun changeItemQuantityBy_and_deleteItem_reach_the_repository() = runTest(dispatcher) {
         val viewModel = newViewModel()
 
-        viewModel.updateItemQuantity("socks", 4)
+        // Fast taps queued before any write lands: every step must count.
+        repeat(3) { viewModel.changeItemQuantityBy("socks", 1) }
         viewModel.deleteItem("swimsuit")
         advanceUntilIdle()
 
         assertEquals(listOf("swimsuit"), repository.deletedItems)
         assertEquals(listOf("socks"), repository.state.value.items.map { it.id })
         assertEquals(4, repository.state.value.items.single().quantity)
+
+        repeat(10) { viewModel.changeItemQuantityBy("socks", -1) }
+        advanceUntilIdle()
+        assertEquals(0, repository.state.value.items.single().quantity)
     }
 
     @Test
@@ -151,11 +159,27 @@ class HolidayBagReminderViewModelTest {
         advanceUntilIdle()
         assertEquals(10, repository.state.value.duration)
 
-        listOf("-3", "", "abc").forEach { invalid ->
+        listOf("-3", "", "abc", "366", "100000000").forEach { invalid ->
             viewModel.changeHolidayDuration(invalid)
             advanceUntilIdle()
             assertEquals(10, repository.state.value.duration, "input '$invalid' should be ignored")
         }
+    }
+
+    @Test
+    fun header_duration_error_follows_the_text_and_clears_on_edit_toggle() = runTest(dispatcher) {
+        val viewModel = newViewModel()
+
+        viewModel.onHeaderDurationTextChanged("abc")
+        assertEquals(Res.string.error_duration_invalid_number, viewModel.headerDurationError.value)
+        viewModel.onHeaderDurationTextChanged("366")
+        assertEquals(Res.string.error_duration_too_long, viewModel.headerDurationError.value)
+        viewModel.onHeaderDurationTextChanged("365")
+        assertEquals(null, viewModel.headerDurationError.value)
+
+        viewModel.onHeaderDurationTextChanged("-1")
+        viewModel.toggleEditMode()
+        assertEquals(null, viewModel.headerDurationError.value)
     }
 
     @Test

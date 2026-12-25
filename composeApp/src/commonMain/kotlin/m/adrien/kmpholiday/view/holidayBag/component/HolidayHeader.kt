@@ -40,6 +40,8 @@ import kmpholiday.composeapp.generated.resources.duration_label
 import kmpholiday.composeapp.generated.resources.edit_duration_content_description
 import kmpholiday.composeapp.generated.resources.reinitialize_holiday_content_description
 import kmpholiday.composeapp.generated.resources.save_button
+import m.adrien.kmpholiday.view.holidayBag.value.MAX_DURATION_DAYS
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -48,6 +50,8 @@ fun HolidayHeader(
     durationDay: Int,
     isEditing: Boolean,
     onEditModeToggle: () -> Unit,
+    durationError: StringResource?,
+    onDurationTextChange: (String) -> Unit,
     onDurationChange: (String) -> Unit,
     onReinitialize: () -> Unit,
     onBackPressed: () -> Unit,
@@ -61,8 +65,10 @@ fun HolidayHeader(
         if (isEditing) {
             HolidayHeaderEditMode(
                 durationText = durationText,
+                error = durationError,
                 onDurationTextChange = { newText ->
                     durationText = newText
+                    onDurationTextChange(newText)
                 },
                 onSave = {
                     onDurationChange(durationText)
@@ -139,6 +145,7 @@ fun HolidayHeader(
 @Composable
 fun HolidayHeaderEditMode(
     durationText: String,
+    error: StringResource?,
     onDurationTextChange: (String) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
@@ -153,6 +160,8 @@ fun HolidayHeaderEditMode(
             value = durationText,
             onValueChange = onDurationTextChange,
             label = { Text(stringResource(Res.string.duration_days_label)) },
+            isError = error != null,
+            supportingText = error?.let { { Text(stringResource(it, MAX_DURATION_DAYS)) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Number
@@ -165,7 +174,8 @@ fun HolidayHeaderEditMode(
                 contentDescription = stringResource(Res.string.cancel_button)
             )
         }
-        IconButton(onClick = onSave) {
+        // Disabled on invalid input, with the reason shown under the field, instead of silently dropping it.
+        IconButton(onClick = onSave, enabled = error == null) {
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = stringResource(Res.string.save_button)
@@ -215,6 +225,8 @@ fun HolidayHeaderPreview() {
             durationDay = 14,
             isEditing = false,
             onEditModeToggle = { },
+            durationError = null,
+            onDurationTextChange = { },
             onDurationChange = { },
             onReinitialize = { },
             onBackPressed = { }
@@ -231,6 +243,8 @@ fun HolidayHeaderPreviewEditing() {
             durationDay = 14,
             isEditing = true,
             onEditModeToggle = { },
+            durationError = null,
+            onDurationTextChange = { },
             onDurationChange = { },
             onReinitialize = { },
             onBackPressed = { }
@@ -244,6 +258,7 @@ fun HolidayHeaderEditModePreview() {
     MaterialTheme {
         HolidayHeaderEditMode(
             durationText = "14",
+            error = null,
             onDurationTextChange = { },
             onSave = { },
             onCancel = { }

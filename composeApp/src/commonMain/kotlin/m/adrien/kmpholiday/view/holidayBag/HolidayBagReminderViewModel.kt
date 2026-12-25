@@ -3,9 +3,6 @@ package m.adrien.kmpholiday.view.holidayBag
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kmpholiday.composeapp.generated.resources.Res
-import kmpholiday.composeapp.generated.resources.error_duration_invalid_number
-import kmpholiday.composeapp.generated.resources.error_duration_negative
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +22,8 @@ import m.adrien.kmpholiday.domain.repository.SettingsRepository
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagNavigationEvent
 import m.adrien.kmpholiday.view.holidayBag.value.HolidayBagReminderUiState
 import m.adrien.kmpholiday.view.holidayBag.value.InitializeBagDialogUiState
+import m.adrien.kmpholiday.view.holidayBag.value.durationError
+import m.adrien.kmpholiday.view.holidayBag.value.validDurationOrNull
 import m.adrien.kmpholiday.view.holidayBag.value.toUiState
 import m.adrien.kmpholiday.util.AppPlatform
 import org.jetbrains.compose.resources.StringResource
@@ -50,6 +49,11 @@ class HolidayBagReminderViewModel(
         get() = _initializeBagDialogUiState
     private val _initializeBagDialogUiState: MutableStateFlow<InitializeBagDialogUiState?> =
         MutableStateFlow(null)
+
+    // Header duration field error, owned here like the reset dialog's so both use the same path.
+    val headerDurationError: StateFlow<StringResource?>
+        get() = _headerDurationError
+    private val _headerDurationError = MutableStateFlow<StringResource?>(null)
 
     val navigationEvents: StateFlow<List<HolidayBagNavigationEvent>>
         get() = _navigationEvents
@@ -77,6 +81,12 @@ class HolidayBagReminderViewModel(
 
     fun toggleEditMode() {
         isEditingOn.value = !isEditingOn.value
+        // The header field restarts from the stored duration, which is valid.
+        _headerDurationError.value = null
+    }
+
+    fun onHeaderDurationTextChanged(duration: String) {
+        _headerDurationError.value = durationError(duration)
     }
 
     fun toggleShowFixedQtyExplanation() {
@@ -95,8 +105,9 @@ class HolidayBagReminderViewModel(
         }
     }
 
-    fun updateItemQuantity(itemId: String, quantity: Int) {
-        editItem(itemId) { it.copy(quantity = quantity) }
+    // Applies a step to the stored quantity (read fresh in editItem), so fast taps are never lost.
+    fun changeItemQuantityBy(itemId: String, delta: Int) {
+        editItem(itemId) { it.copy(quantity = (it.quantity + delta).coerceAtLeast(0)) }
     }
 
     fun updateItemDurationIndependant(itemId: String, isDurationIndependant: Boolean) {
@@ -121,9 +132,9 @@ class HolidayBagReminderViewModel(
     }
 
     fun changeHolidayDuration(duration: String) {
-        if (getDurationGetErrorCode(duration) != null) return
+        val days = validDurationOrNull(duration) ?: return
         viewModelScope.launch {
-            holidayRepository.setHolidayDuration(holidayId, duration.toInt())
+            holidayRepository.setHolidayDuration(holidayId, days)
         }
     }
 
@@ -132,37 +143,21 @@ class HolidayBagReminderViewModel(
             val currentState = _initializeBagDialogUiState.value ?: return@launch
             val durationString =
                 currentState.duration.ifBlank { currentState.durationDefault.toString() }
-            val error = getDurationGetErrorCode(durationString)
-            if (error == null) {
-
-                holidayRepository.resetWithNewDuration(
-                    holidayId,
-                    durationString.toInt()
-                )
+            val days = validDurationOrNull(durationString)
+            if (days != null) {
+                holidayRepository.resetWithNewDuration(holidayId, days)
                 _initializeBagDialogUiState.value = null
             } else {
                 _initializeBagDialogUiState.value = currentState.copy(
-                    error = error
+                    error = durationError(durationString)
                 )
             }
         }
     }
 
-    private fun getDurationGetErrorCode(duration: String): StringResource? {
-        val durationInt = duration.toIntOrNull()
-
-        return if (durationInt == null) {
-            Res.string.error_duration_invalid_number
-        } else if (durationInt < 0) {
-            Res.string.error_duration_negative
-        } else {
-            null
-        }
-    }
-
     fun onDurationTextChangedInResetConfirmation(duration: String) {
         //No error if blank : take previous iteration's duration as default value
-        val error = if (duration.isBlank()) null else getDurationGetErrorCode(duration)
+        val error = if (duration.isBlank()) null else durationError(duration)
 
         _initializeBagDialogUiState.value = _initializeBagDialogUiState.value?.copy(
             duration = duration,
