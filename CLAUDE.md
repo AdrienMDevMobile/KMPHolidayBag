@@ -102,5 +102,6 @@ Type-safe Compose Navigation defined in `App.kt` using `@Serializable` route obj
 ### Strings
 
 UI strings are in Compose Multiplatform resources (`composeApp/src/commonMain/composeResources/values/strings.xml`),
-not hardcoded in composables — add new user-facing text there. `androidMain/res/values/strings.xml` only
+not hardcoded in composables — add new user-facing text there. That default file is French; English
+translations go in `values-en/strings.xml` (add every new string to both). `androidMain/res/values/strings.xml` only
 holds the Android app name.
