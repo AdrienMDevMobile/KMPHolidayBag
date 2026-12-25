@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import m.adrien.kmpholiday.domain.Settings
 import platform.Foundation.NSUserDefaults
-import platform.Foundation.standardUserDefaults
 
 actual class SettingsRepositoryImpl actual constructor() : m.adrien.kmpholiday.domain.repository.SettingsRepository {
     private val userDefaults = NSUserDefaults.standardUserDefaults
